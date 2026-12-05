@@ -328,7 +328,7 @@
                 Lihat Semua
               </button>
             </div>
-            <div id="recent-transactions-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 min-h-0 flex flex-col overscroll-contain">
+            <div id="recent-transactions-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 min-h-0 overscroll-contain">
               <!-- Diisi via JS -->
             </div>
           </div>
@@ -1788,13 +1788,13 @@
         const amountColor = isMasuk ? 'text-emerald-600' : 'text-rose-600';
         const sign = isMasuk ? '+' : '-';
         const iconName = isMasuk ? 'arrow-down-left' : 'arrow-up-right';
-        const rowPadClass = isCompactHome ? 'flex-1 px-3.5 py-1 md:px-5 md:py-2' : 'p-4';
-        const iconBoxClass = isCompactHome ? 'w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl' : 'w-10 h-10 rounded-2xl';
-        const iconSizeClass = isCompactHome ? 'w-4 h-4 md:w-5 md:h-5' : 'w-5 h-5';
-        const nameSizeClass = isCompactHome ? 'text-xs sm:text-sm md:text-base' : 'text-xs sm:text-sm';
-        const dateSizeClass = isCompactHome ? 'text-[11px] sm:text-xs md:text-sm' : 'text-[11px] sm:text-xs';
-        const noteSizeClass = isCompactHome ? 'text-[11px] sm:text-xs' : 'text-[11px]';
-        const amountSizeClass = isCompactHome ? 'text-xs sm:text-sm md:text-base' : 'text-xs sm:text-sm';
+        const rowPadClass = isCompactHome ? 'px-3 py-1.5 md:px-4 md:py-2' : 'p-4';
+        const iconBoxClass = isCompactHome ? 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl' : 'w-10 h-10 rounded-2xl';
+        const iconSizeClass = isCompactHome ? 'w-3.5 h-3.5 md:w-4 md:h-4' : 'w-5 h-5';
+        const nameSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-sm';
+        const dateSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px] md:text-xs' : 'text-[11px] sm:text-xs';
+        const noteSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px]' : 'text-[11px]';
+        const amountSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-sm';
 
         return `
           <div class="${rowPadClass} flex items-center justify-between gap-2.5 hover:bg-slate-50/80 transition">
