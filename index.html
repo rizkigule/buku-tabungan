@@ -103,6 +103,10 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
     }
+    .cv-auto {
+      content-visibility: auto;
+      contain-intrinsic-size: 0 56px;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-emerald-200">
@@ -111,8 +115,8 @@
   <div id="offline-status-banner" class="hidden fixed bottom-20 md:bottom-4 right-3 left-3 md:left-auto md:w-96 z-50 transition-all duration-300">
     <div id="offline-banner-box" class="bg-amber-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-          <i id="offline-banner-icon" data-lucide="wifi-off" class="w-4 h-4"></i>
+        <div id="offline-banner-icon-wrap" class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <i data-lucide="wifi-off" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
           <div id="offline-banner-title" class="font-extrabold text-xs leading-tight">Mode Offline Aktif</div>
@@ -133,13 +137,13 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="safe-top-toast fixed right-4 left-4 md:left-auto md:w-96 z-50 transform -translate-y-28 opacity-0 transition-all duration-300 pointer-events-none">
     <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
-      <i id="toast-icon" data-lucide="info" class="w-5 h-5 shrink-0"></i>
+      <span id="toast-icon-wrap" class="shrink-0 flex items-center justify-center"></span>
       <span id="toast-msg">Notifikasi</span>
     </div>
   </div>
 
   <!-- GLOBAL LOADING OVERLAY -->
-  <div id="loading-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex-col items-center justify-center">
+  <div id="loading-overlay" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex-col items-center justify-center">
     <div class="bg-white p-5 rounded-2xl shadow-xl flex flex-col items-center gap-3">
       <div class="spinner spinner-dark w-8 h-8"></div>
       <p class="text-sm font-semibold text-slate-700" id="loading-text">Memuat data...</p>
@@ -187,7 +191,7 @@
               <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
               <input type="password" id="login-pin-anggota" enterkeyhint="done" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required placeholder="••••••" class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm tracking-widest focus:outline-none focus:border-emerald-500 focus:bg-white transition">
               <button type="button" onclick="togglePasswordVisibility('login-pin-anggota', 'eye-login-anggota')" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600" title="Tampilkan/Sembunyikan PIN">
-                <i id="eye-login-anggota" data-lucide="eye" class="w-4 h-4"></i>
+                <span id="eye-login-anggota" class="flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></span>
               </button>
             </div>
             <p class="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
@@ -209,7 +213,7 @@
               <i data-lucide="shield-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
               <input type="password" id="login-pass-admin" enterkeyhint="done" required placeholder="Masukkan kata sandi admin" class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white transition">
               <button type="button" onclick="togglePasswordVisibility('login-pass-admin', 'eye-login-admin')" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600" title="Tampilkan/Sembunyikan">
-                <i id="eye-login-admin" data-lucide="eye" class="w-4 h-4"></i>
+                <span id="eye-login-admin" class="flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></span>
               </button>
             </div>
           </div>
@@ -592,7 +596,7 @@
                 <div class="relative">
                   <input type="password" id="set-pass-admin" enterkeyhint="done" minlength="6" placeholder="Minimal 6 karakter (huruf/angka)" class="w-full px-4 py-3 pr-11 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:bg-white">
                   <button type="button" onclick="togglePasswordVisibility('set-pass-admin', 'eye-set-admin')" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600" title="Tampilkan/Sembunyikan">
-                    <i id="eye-set-admin" data-lucide="eye" class="w-4 h-4"></i>
+                    <span id="eye-set-admin" class="flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></span>
                   </button>
                 </div>
               </div>
@@ -754,7 +758,7 @@
                 <div class="relative">
                   <input type="password" id="ang-old-pin" enterkeyhint="done" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required placeholder="••••••" class="w-full px-4 py-3 pr-11 bg-slate-50 border border-slate-200 rounded-xl text-sm tracking-widest focus:outline-none focus:border-emerald-500">
                   <button type="button" onclick="togglePasswordVisibility('ang-old-pin', 'eye-ang-old-pin')" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600" title="Tampilkan/Sembunyikan PIN Lama">
-                    <i id="eye-ang-old-pin" data-lucide="eye" class="w-4 h-4"></i>
+                    <span id="eye-ang-old-pin" class="flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></span>
                   </button>
                 </div>
               </div>
@@ -763,7 +767,7 @@
                 <div class="relative">
                   <input type="password" id="ang-new-pin" enterkeyhint="done" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required placeholder="••••••" class="w-full px-4 py-3 pr-11 bg-slate-50 border border-slate-200 rounded-xl text-sm tracking-widest focus:outline-none focus:border-emerald-500">
                   <button type="button" onclick="togglePasswordVisibility('ang-new-pin', 'eye-ang-new-pin')" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600" title="Tampilkan/Sembunyikan PIN Baru">
-                    <i id="eye-ang-new-pin" data-lucide="eye" class="w-4 h-4"></i>
+                    <span id="eye-ang-new-pin" class="flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></span>
                   </button>
                 </div>
               </div>
@@ -806,7 +810,7 @@
   <!-- ===================================================================== -->
 
   <!-- Modal Tambah Anggota Baru -->
-  <div id="modal-add-anggota" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div id="modal-add-anggota" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-50 hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] my-auto">
       <div class="p-5 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-extrabold text-lg text-slate-900">Tambah Anggota Baru</h3>
@@ -840,7 +844,7 @@
   </div>
 
   <!-- Modal Konfirmasi Reset PIN Anggota -->
-  <div id="modal-reset-pin" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
+  <div id="modal-reset-pin" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-[60] hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden p-6 text-center">
       <input type="hidden" id="reset-pin-id">
       <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
@@ -862,7 +866,7 @@
   </div>
 
   <!-- Modal Konfirmasi Hapus -->
-  <div id="modal-confirm-delete" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div id="modal-confirm-delete" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-[60] hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="modal-scroll-area bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-y-auto max-h-[90dvh] my-auto p-6 text-center">
       <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
         <i data-lucide="alert-triangle" class="w-7 h-7"></i>
@@ -891,7 +895,7 @@
   </div>
 
   <!-- Modal Daftar Antrian Sinkronisasi Offline -->
-  <div id="modal-sync-queue" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[65] hidden items-center justify-center p-4">
+  <div id="modal-sync-queue" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-[65] hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
       <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
@@ -923,7 +927,7 @@
   </div>
 
   <!-- Modal Kalender Kustom -->
-  <div id="modal-custom-calendar" onclick="if(event.target===this) closeModal('modal-custom-calendar')" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[65] hidden items-center justify-center p-4">
+  <div id="modal-custom-calendar" onclick="if(event.target===this) closeModal('modal-custom-calendar')" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-[65] hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl overflow-hidden p-4 select-none">
       <div class="flex items-center justify-between mb-3">
         <div>
@@ -976,6 +980,26 @@
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxXcEB1vOLvZVJGgnWo_KBbdzKJ0lQkTZS14PswGoLNTqrSXADUYaQXevgRrdn6-Ri6/exec';
 
+    // Kumpulan SVG inline ringan untuk elemen dinamis (menghindari pemindaian ulang lucide.createIcons ke seluruh DOM)
+    const SVG_ICONS = {
+      smartphone: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>',
+      monitor: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>',
+      wifiOff: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>',
+      refreshCw: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+      cloudUpload: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>',
+      eye: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>',
+      eyeOff: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>',
+      alertCircle: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+      checkCircle: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>',
+      arrowDownLeft: (cls) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg>`,
+      arrowUpRight: (cls) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>`,
+      trash2: (cls) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`,
+      phoneSm: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 text-slate-400"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+      keyRoundSm: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
+      usersEmerald: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-600"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      checkEmerald: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-600 shrink-0"><path d="M20 6 9 17l-5-5"/></svg>'
+    };
+
     function callGasApi(action, payload = {}) {
       return fetch(WEB_APP_URL, {
         method: 'POST',
@@ -997,17 +1021,20 @@
     let adminDataCache = null;
 
     // 1. DETEKSI OTOMATIS PERANGKAT (KOMPUTER = WEB MODE, HP = MOBILE MODE)
+    let lastDeviceIsMobile = null;
     function detectDeviceMode() {
       const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       const isSmallScreen = window.innerWidth < 768;
-      const badge = document.getElementById('device-badge');
+      const isMobile = isMobileUA || isSmallScreen;
+      if (isMobile === lastDeviceIsMobile) return;
+      lastDeviceIsMobile = isMobile;
 
-      if (isMobileUA || isSmallScreen) {
-        if (badge) badge.innerHTML = '<i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Mode Mobile Otomatis';
-      } else {
-        if (badge) badge.innerHTML = '<i data-lucide="monitor" class="w-3.5 h-3.5"></i> Mode Web Komputer Otomatis';
+      const badge = document.getElementById('device-badge');
+      if (badge) {
+        badge.innerHTML = isMobile
+          ? `${SVG_ICONS.smartphone} Mode Mobile Otomatis`
+          : `${SVG_ICONS.monitor} Mode Web Komputer Otomatis`;
       }
-      lucide.createIcons();
     }
 
     window.addEventListener('resize', detectDeviceMode);
@@ -1086,7 +1113,6 @@
           }
         }
       }, true);
-
     }
 
     // =========================================================================
@@ -1171,8 +1197,8 @@
           processOfflineSyncQueue(false);
         } else {
           showToast('Koneksi internet terhubung kembali');
-          if (currentRole === 'admin') loadAdminData();
-          else if (currentRole === 'anggota') loadAnggotaData();
+          if (currentRole === 'admin') loadAdminData(true);
+          else if (currentRole === 'anggota') loadAnggotaData(true);
         }
       } else if (!prev && isOfflineMode) {
         showToast('Koneksi terputus • Beralih ke Mode Offline', 'error');
@@ -1182,7 +1208,7 @@
     function updateOfflineBannerUI() {
       const banner = document.getElementById('offline-status-banner');
       const box = document.getElementById('offline-banner-box');
-      const icon = document.getElementById('offline-banner-icon');
+      const iconWrap = document.getElementById('offline-banner-icon-wrap');
       const title = document.getElementById('offline-banner-title');
       const desc = document.getElementById('offline-banner-desc');
       const badge = document.getElementById('offline-queue-count-badge');
@@ -1218,13 +1244,13 @@
 
       if (isSyncingQueue) {
         box.className = 'bg-emerald-700 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-xs';
-        icon.setAttribute('data-lucide', 'refresh-cw');
+        if (iconWrap) iconWrap.innerHTML = SVG_ICONS.refreshCw;
         title.innerText = 'Menyinkronkan Data...';
         desc.innerText = `${count} pekerjaan tersisa dalam antrian`;
         if (btnSync) btnSync.classList.add('hidden');
       } else if (!onlineNow) {
         box.className = 'bg-amber-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-xs';
-        icon.setAttribute('data-lucide', 'wifi-off');
+        if (iconWrap) iconWrap.innerHTML = SVG_ICONS.wifiOff;
         title.innerText = 'Mode Offline Aktif';
         desc.innerText = count > 0
           ? `${count} pekerjaan tersimpan di antrian lokal`
@@ -1232,12 +1258,11 @@
         if (btnSync) btnSync.classList.add('hidden');
       } else {
         box.className = 'bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-xs';
-        icon.setAttribute('data-lucide', 'cloud-upload');
+        if (iconWrap) iconWrap.innerHTML = SVG_ICONS.cloudUpload;
         title.innerText = 'Internet Terhubung';
         desc.innerText = `${count} pekerjaan siap disinkronkan`;
         if (btnSync) btnSync.classList.remove('hidden');
       }
-      lucide.createIcons();
     }
 
     function enqueueOfflineJob(type, label, detail, payload) {
@@ -1282,11 +1307,10 @@
             </div>
           </div>
           <button type="button" onclick="removeSingleQueueItem('${item.queueId}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg shrink-0" title="Hapus dari antrian">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            ${SVG_ICONS.trash2('w-3.5 h-3.5')}
           </button>
         </div>
       `).join('');
-      lucide.createIcons();
     }
 
     function removeSingleQueueItem(queueId) {
@@ -1329,7 +1353,6 @@
       renderAnggotaList();
       renderFilteredAllTransactions();
       saveAdminDataSnapshot(adminDataCache);
-      lucide.createIcons();
     }
 
     function executeSingleQueueJob(job) {
@@ -1426,8 +1449,9 @@
     window.addEventListener('online', () => setOfflineState(false));
     window.addEventListener('offline', () => setOfflineState(true));
 
-    // Inisialisasi awal saat halaman dibuka
+    // Inisialisasi awal saat halaman dibuka (lucide.createIcons() dipanggil SEKALI saja di sini)
     document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
       detectDeviceMode();
       syncDynamicScreenHeight();
       setTodayDate();
@@ -1494,18 +1518,17 @@
       if (dateInput) dateInput.value = todayLocal;
     }
 
-    function togglePasswordVisibility(inputId, iconId) {
+    function togglePasswordVisibility(inputId, iconWrapId) {
       const input = document.getElementById(inputId);
-      const icon = document.getElementById(iconId);
-      if (!input || !icon) return;
+      const wrap = document.getElementById(iconWrapId);
+      if (!input || !wrap) return;
       if (input.type === 'password') {
         input.type = 'text';
-        icon.setAttribute('data-lucide', 'eye-off');
+        wrap.innerHTML = SVG_ICONS.eyeOff;
       } else {
         input.type = 'password';
-        icon.setAttribute('data-lucide', 'eye');
+        wrap.innerHTML = SVG_ICONS.eye;
       }
-      lucide.createIcons();
     }
 
     function showLoading(text = 'Memproses...') {
@@ -1519,22 +1542,25 @@
       document.getElementById('loading-overlay').classList.remove('flex');
     }
 
+    let toastTimer = null;
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
       const box = document.getElementById('toast-box');
-      const icon = document.getElementById('toast-icon');
+      const iconWrap = document.getElementById('toast-icon-wrap');
       document.getElementById('toast-msg').innerText = msg;
 
       box.className = type === 'error'
         ? 'bg-rose-600 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium'
         : 'bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium';
       
-      icon.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : 'check-circle');
-      lucide.createIcons();
+      if (iconWrap) {
+        iconWrap.innerHTML = type === 'error' ? SVG_ICONS.alertCircle : SVG_ICONS.checkCircle;
+      }
 
-      toast.classList.remove('-translate-y-24', 'opacity-0');
-      setTimeout(() => {
-        toast.classList.add('-translate-y-24', 'opacity-0');
+      toast.classList.remove('-translate-y-28', 'opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('-translate-y-28', 'opacity-0');
       }, 3200);
     }
 
@@ -1626,7 +1652,16 @@
       updateAdminTitles(namaTabungan);
       syncDynamicScreenHeight();
       switchAdminMenu('home');
-      loadAdminData();
+
+      // Tampilkan cache lokal langsung agar tidak menunggu kosong saat awal masuk
+      const snap = loadAdminDataSnapshot();
+      if (snap) {
+        adminDataCache = snap;
+        applyAdminCacheToUI();
+        loadAdminData(true);
+      } else {
+        loadAdminData(false);
+      }
     }
 
     function updateAdminTitles(nama) {
@@ -1669,10 +1704,10 @@
         }
       });
 
-      resetAllTrxHistoryFilters();
-      resetTambahTransaksiForm();
-      resetAnggotaMenuState();
-      resetProfilAdminState();
+      if (menu === 'transaksi') resetAllTrxHistoryFilters();
+      if (menu === 'tambah') resetTambahTransaksiForm();
+      if (menu === 'anggota') resetAnggotaMenuState();
+      if (menu === 'profil') resetProfilAdminState();
 
       const activeSecEl = document.getElementById('admin-sec-' + menu);
       activeSecEl.classList.remove('hidden');
@@ -1682,10 +1717,7 @@
       if (menu === 'transaksi') {
         setTodayDate();
       }
-      lucide.createIcons();
       syncDynamicScreenHeight();
-
-      loadAdminData(true);
     }
 
     let isFetchingAdminData = false;
@@ -1751,7 +1783,6 @@
 
           renderAnggotaList();
           renderFilteredAllTransactions();
-          lucide.createIcons();
           syncDynamicScreenHeight();
         })
         .catch((err) => {
@@ -1774,6 +1805,51 @@
         });
     }
 
+    // Batas render bertahap agar list ratusan transaksi tetap super ringan di HP
+    const TRX_RENDER_BATCH = 60;
+    let currentFilteredTrxList = [];
+    let currentTrxRenderLimit = TRX_RENDER_BATCH;
+
+    function buildTransactionRowHtml(trx, isCompactHome, allowDelete) {
+      const isMasuk = trx.jenis === 'Setor';
+      const badgeColor = isMasuk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+      const amountColor = isMasuk ? 'text-emerald-600' : 'text-rose-600';
+      const sign = isMasuk ? '+' : '-';
+      const rowPadClass = isCompactHome ? 'px-3 py-1.5 md:px-4 md:py-2' : 'p-4 cv-auto';
+      const iconBoxClass = isCompactHome ? 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl' : 'w-10 h-10 rounded-2xl';
+      const iconSizeClass = isCompactHome ? 'w-3.5 h-3.5 md:w-4 md:h-4' : 'w-5 h-5';
+      const nameSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-sm';
+      const dateSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px] md:text-xs' : 'text-[11px] sm:text-xs';
+      const noteSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px]' : 'text-[11px]';
+      const amountSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-sm';
+      const iconSvg = isMasuk ? SVG_ICONS.arrowDownLeft(iconSizeClass) : SVG_ICONS.arrowUpRight(iconSizeClass);
+
+      return `
+        <div class="${rowPadClass} flex items-center justify-between gap-2.5 hover:bg-slate-50/80 transition">
+          <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
+            <div class="${iconBoxClass} ${badgeColor} flex items-center justify-center shrink-0">
+              ${iconSvg}
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold ${nameSizeClass} text-slate-900 truncate leading-snug">${String(trx.namaAnggota || '').toUpperCase()}</p>
+              <div class="${dateSizeClass} text-slate-500 leading-snug mt-0.5">
+                <span>${formatTanggalIndo(trx.tanggal)}</span>
+              </div>
+              ${trx.catatan ? `<p class="${noteSizeClass} text-slate-400 truncate mt-0.5 leading-snug">${trx.catatan}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="font-extrabold ${amountSizeClass} ${amountColor}">${sign} ${formatRupiah(trx.jumlah)}</span>
+            ${allowDelete ? `
+              <button onclick="confirmDeleteTransaksi('${trx.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="Hapus Transaksi">
+                ${SVG_ICONS.trash2('w-4 h-4')}
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function renderTransactionItems(list, containerId, allowDelete = false) {
       const container = document.getElementById(containerId);
       const isCompactHome = containerId === 'recent-transactions-list';
@@ -1782,46 +1858,49 @@
         return;
       }
 
-      container.innerHTML = list.map(trx => {
-        const isMasuk = trx.jenis === 'Setor';
-        const badgeColor = isMasuk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
-        const amountColor = isMasuk ? 'text-emerald-600' : 'text-rose-600';
-        const sign = isMasuk ? '+' : '-';
-        const iconName = isMasuk ? 'arrow-down-left' : 'arrow-up-right';
-        const rowPadClass = isCompactHome ? 'px-3 py-1.5 md:px-4 md:py-2' : 'p-4';
-        const iconBoxClass = isCompactHome ? 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl' : 'w-10 h-10 rounded-2xl';
-        const iconSizeClass = isCompactHome ? 'w-3.5 h-3.5 md:w-4 md:h-4' : 'w-5 h-5';
-        const nameSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-sm';
-        const dateSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px] md:text-xs' : 'text-[11px] sm:text-xs';
-        const noteSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px]' : 'text-[11px]';
-        const amountSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-sm';
+      if (isCompactHome) {
+        container.innerHTML = list.map(trx => buildTransactionRowHtml(trx, true, allowDelete)).join('');
+        return;
+      }
 
-        return `
-          <div class="${rowPadClass} flex items-center justify-between gap-2.5 hover:bg-slate-50/80 transition">
-            <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
-              <div class="${iconBoxClass} ${badgeColor} flex items-center justify-center shrink-0">
-                <i data-lucide="${iconName}" class="${iconSizeClass}"></i>
-              </div>
-              <div class="min-w-0">
-                <p class="font-bold ${nameSizeClass} text-slate-900 truncate leading-snug">${String(trx.namaAnggota || '').toUpperCase()}</p>
-                <div class="${dateSizeClass} text-slate-500 leading-snug mt-0.5">
-                  <span>${formatTanggalIndo(trx.tanggal)}</span>
-                </div>
-                ${trx.catatan ? `<p class="${noteSizeClass} text-slate-400 truncate mt-0.5 leading-snug">${trx.catatan}</p>` : ''}
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <span class="font-extrabold ${amountSizeClass} ${amountColor}">${sign} ${formatRupiah(trx.jumlah)}</span>
-              ${allowDelete ? `
-                <button onclick="confirmDeleteTransaksi('${trx.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="Hapus Transaksi">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              ` : ''}
-            </div>
+      currentFilteredTrxList = list;
+      currentTrxRenderLimit = TRX_RENDER_BATCH;
+      const slice = list.slice(0, currentTrxRenderLimit);
+      let html = slice.map(trx => buildTransactionRowHtml(trx, false, allowDelete)).join('');
+      if (list.length > currentTrxRenderLimit) {
+        const sisa = list.length - currentTrxRenderLimit;
+        html += `
+          <div id="btn-load-more-trx-wrap" class="p-3.5 text-center bg-slate-50/60">
+            <button type="button" onclick="loadMoreFilteredTransactions()" class="px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold rounded-xl text-xs shadow-2xs transition">
+              Muat Lebih Banyak (${sisa} lagi)
+            </button>
           </div>
         `;
-      }).join('');
-      lucide.createIcons();
+      }
+      container.innerHTML = html;
+    }
+
+    function loadMoreFilteredTransactions() {
+      const container = document.getElementById('trx-menu-all-list');
+      if (!container) return;
+      const oldBtnWrap = document.getElementById('btn-load-more-trx-wrap');
+      if (oldBtnWrap) oldBtnWrap.remove();
+
+      const nextSlice = currentFilteredTrxList.slice(currentTrxRenderLimit, currentTrxRenderLimit + TRX_RENDER_BATCH);
+      currentTrxRenderLimit += TRX_RENDER_BATCH;
+
+      let extraHtml = nextSlice.map(trx => buildTransactionRowHtml(trx, false, true)).join('');
+      if (currentFilteredTrxList.length > currentTrxRenderLimit) {
+        const sisa = currentFilteredTrxList.length - currentTrxRenderLimit;
+        extraHtml += `
+          <div id="btn-load-more-trx-wrap" class="p-3.5 text-center bg-slate-50/60">
+            <button type="button" onclick="loadMoreFilteredTransactions()" class="px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold rounded-xl text-xs shadow-2xs transition">
+              Muat Lebih Banyak (${sisa} lagi)
+            </button>
+          </div>
+        `;
+      }
+      container.insertAdjacentHTML('beforeend', extraHtml);
     }
 
     function matchAnggotaQuery(ang, rawKeyword) {
@@ -1936,9 +2015,10 @@
         const saldoColorClass = isAktif
           ? 'text-emerald-600'
           : 'text-amber-600';
+        const safeNama = String(ang.nama || '').replace(/'/g, "\\'");
 
         return `
-          <div class="p-3.5 sm:px-4 sm:py-3.5 ${rowBgClass} transition space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
+          <div class="cv-auto p-3.5 sm:px-4 sm:py-3.5 ${rowBgClass} transition space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
             <div class="flex items-start sm:items-center justify-between gap-2.5 min-w-0 flex-1">
               <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
                 <div class="relative w-10 h-10 rounded-xl ${avatarClass} font-extrabold flex items-center justify-center text-sm shrink-0 mt-0.5 sm:mt-0">
@@ -1952,7 +2032,7 @@
                   </div>
                   <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 text-xs text-slate-500 mt-0.5">
                     <span class="inline-flex items-center gap-1 shrink-0">
-                      <i data-lucide="phone" class="w-3 h-3 text-slate-400"></i>${ang.wa}
+                      ${SVG_ICONS.phoneSm}${ang.wa}
                     </span>
                     ${ang.alamat ? `<span class="hidden sm:inline text-slate-300">•</span><span class="text-[11px] text-slate-400 line-clamp-1 sm:truncate">${ang.alamat}</span>` : ''}
                   </div>
@@ -1966,18 +2046,18 @@
             </div>
 
             <div class="grid grid-cols-2 sm:flex items-center gap-2 pt-2 border-t border-slate-100/80 sm:pt-0 sm:border-t-0 shrink-0">
-              <button onclick="openResetPinModal('${ang.id}', '${ang.nama.replace(/'/g, "'")}')" title="Reset PIN" class="py-2 px-3 bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-bold">
-                <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              <button onclick="openResetPinModal('${ang.id}', '${safeNama}')" title="Reset PIN" class="py-2 px-3 bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-bold">
+                ${SVG_ICONS.keyRoundSm}
                 <span>Reset PIN</span>
               </button>
               ${isAktif ? `
                 <button type="button" disabled title="Anggota tidak dapat dihapus karena masih memiliki saldo (${formatRupiah(ang.saldo)})" class="py-2 px-3 bg-slate-100 text-slate-400 rounded-xl opacity-60 cursor-not-allowed flex items-center justify-center gap-1.5 text-xs font-bold select-none">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  ${SVG_ICONS.trash2('w-3.5 h-3.5')}
                   <span>Hapus</span>
                 </button>
               ` : `
-                <button type="button" onclick="confirmDeleteAnggota('${ang.id}', '${ang.nama.replace(/'/g, "'")}', ${ang.saldo})" title="Hapus Anggota" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-bold">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <button type="button" onclick="confirmDeleteAnggota('${ang.id}', '${safeNama}', ${ang.saldo})" title="Hapus Anggota" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-bold">
+                  ${SVG_ICONS.trash2('w-3.5 h-3.5')}
                   <span>Hapus</span>
                 </button>
               `}
@@ -1985,7 +2065,6 @@
           </div>
         `;
       }).join('');
-      lucide.createIcons();
     }
 
     // Form Handlers Admin
@@ -2053,7 +2132,6 @@
       document.getElementById('trx-anggota-search').value = `${String(ang.nama || '').toUpperCase()}${ang.wa ? ' • ' + ang.wa : ''} (${formatRupiah(ang.saldo)})`;
       document.getElementById('btn-clear-trx-anggota').classList.remove('hidden');
       document.getElementById('trx-anggota-dropdown').classList.add('hidden');
-      lucide.createIcons();
     }
 
     function clearTrxAnggotaSelection(focusInput = true) {
@@ -2111,12 +2189,12 @@
 
     function resetProfilAdminState() {
       const passEl = document.getElementById('set-pass-admin');
-      const eyeEl = document.getElementById('eye-set-admin');
+      const eyeWrap = document.getElementById('eye-set-admin');
       if (passEl) {
         passEl.value = '';
         passEl.type = 'password';
       }
-      if (eyeEl) eyeEl.setAttribute('data-lucide', 'eye');
+      if (eyeWrap) eyeWrap.innerHTML = SVG_ICONS.eye;
       if (adminDataCache && adminDataCache.namaTabungan) {
         const namaTabEl = document.getElementById('set-nama-tabungan');
         if (namaTabEl) namaTabEl.value = adminDataCache.namaTabungan;
@@ -2193,7 +2271,7 @@
           if (res.success) {
             showToast(res.message);
             resetTambahTransaksiForm();
-            loadAdminData();
+            loadAdminData(true);
           } else {
             showToast(res.message, 'error');
           }
@@ -2299,7 +2377,7 @@
               updateOfflineBannerUI();
               if (res.success) {
                 showToast(res.message);
-                loadAdminData();
+                loadAdminData(true);
               } else {
                 showToast(res.message, 'error');
               }
@@ -2381,7 +2459,7 @@
           if (res.success) {
             showToast(res.message);
             closeModal('modal-add-anggota');
-            loadAdminData();
+            loadAdminData(true);
           } else {
             showToast(res.message, 'error');
           }
@@ -2439,10 +2517,10 @@
         <button type="button" onclick="selectFilterTrxAnggota('', 'Semua Anggota')"
           class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 transition flex items-center justify-between gap-2 ${selectedId === '' ? 'bg-emerald-50/70' : ''}">
           <div class="flex items-center gap-2">
-            <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+            ${SVG_ICONS.usersEmerald}
             <span class="text-sm font-bold text-emerald-700">Semua Anggota</span>
           </div>
-          ${selectedId === '' ? '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>' : ''}
+          ${selectedId === '' ? SVG_ICONS.checkEmerald : ''}
         </button>
       `;
 
@@ -2450,19 +2528,18 @@
         htmlItems += '<div class="p-3.5 text-xs text-slate-400 text-center">Anggota tidak ditemukan</div>';
       } else {
         htmlItems += filtered.map(ang => `
-          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${ang.nama.replace(/'/g, "'")}')"
+          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\\'")}')"
             class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 transition flex items-center justify-between gap-2 ${selectedId === ang.id ? 'bg-emerald-50/70' : ''}">
             <div class="min-w-0">
               <div class="text-sm font-bold text-slate-800 truncate">${String(ang.nama || '').toUpperCase()}</div>
               <div class="text-[11px] text-slate-400">${ang.wa || '-'}</div>
             </div>
-            ${selectedId === ang.id ? '<i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0"></i>' : ''}
+            ${selectedId === ang.id ? SVG_ICONS.checkEmerald : ''}
           </button>
         `).join('');
       }
 
       dropdown.innerHTML = htmlItems;
-      lucide.createIcons();
     }
 
     function selectFilterTrxAnggota(idAnggota, namaAnggota) {
@@ -2748,7 +2825,7 @@
               updateOfflineBannerUI();
               if (res.success) {
                 showToast(res.message);
-                loadAdminData();
+                loadAdminData(true);
               } else {
                 showToast(res.message, 'error');
               }
@@ -2879,7 +2956,14 @@
 
       syncDynamicScreenHeight();
       switchAnggotaMenu('home');
-      loadAnggotaData();
+
+      const snap = loadAnggotaDataSnapshot(user.id);
+      if (snap) {
+        applyAnggotaDataToUI(snap);
+        loadAnggotaData(true);
+      } else {
+        loadAnggotaData(false);
+      }
     }
 
     function switchAnggotaMenu(menu) {
@@ -2902,20 +2986,19 @@
         }
       });
 
-      const oldPinEl = document.getElementById('ang-old-pin');
-      const newPinEl = document.getElementById('ang-new-pin');
-      const eyeOld = document.getElementById('eye-ang-old-pin');
-      const eyeNew = document.getElementById('eye-ang-new-pin');
-      if (oldPinEl) { oldPinEl.value = ''; oldPinEl.type = 'password'; }
-      if (newPinEl) { newPinEl.value = ''; newPinEl.type = 'password'; }
-      if (eyeOld) eyeOld.setAttribute('data-lucide', 'eye');
-      if (eyeNew) eyeNew.setAttribute('data-lucide', 'eye');
+      if (menu === 'profil') {
+        const oldPinEl = document.getElementById('ang-old-pin');
+        const newPinEl = document.getElementById('ang-new-pin');
+        const eyeOld = document.getElementById('eye-ang-old-pin');
+        const eyeNew = document.getElementById('eye-ang-new-pin');
+        if (oldPinEl) { oldPinEl.value = ''; oldPinEl.type = 'password'; }
+        if (newPinEl) { newPinEl.value = ''; newPinEl.type = 'password'; }
+        if (eyeOld) eyeOld.innerHTML = SVG_ICONS.eye;
+        if (eyeNew) eyeNew.innerHTML = SVG_ICONS.eye;
+      }
 
       document.getElementById('ang-sec-' + menu).classList.remove('hidden');
-      lucide.createIcons();
       syncDynamicScreenHeight();
-
-      loadAnggotaData(true);
     }
 
     function renderAnggotaTransactionItems(list, containerId) {
@@ -2937,7 +3020,7 @@
         const catatanText = trx.catatan ? String(trx.catatan).trim() : '';
 
         return `
-          <div class="px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+          <div class="cv-auto px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <span class="w-14 sm:w-16 py-1 rounded-lg text-center text-xs sm:text-sm font-extrabold ${badgeColor} shrink-0">${labelJenis}</span>
               <div class="min-w-0 flex-1 flex flex-col justify-center">
@@ -3022,9 +3105,8 @@
           newPinEl.type = 'password';
           const eyeOld = document.getElementById('eye-ang-old-pin');
           const eyeNew = document.getElementById('eye-ang-new-pin');
-          if (eyeOld) eyeOld.setAttribute('data-lucide', 'eye');
-          if (eyeNew) eyeNew.setAttribute('data-lucide', 'eye');
-          lucide.createIcons();
+          if (eyeOld) eyeOld.innerHTML = SVG_ICONS.eye;
+          if (eyeNew) eyeNew.innerHTML = SVG_ICONS.eye;
         } else {
           showToast(res.message, 'error');
         }
@@ -3098,7 +3180,6 @@
       el.classList.remove('hidden');
       el.classList.add('flex');
       syncBodyScrollLock();
-      lucide.createIcons();
     }
 
     function closeModal(id) {
