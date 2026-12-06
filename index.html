@@ -105,7 +105,7 @@
     }
     .cv-auto {
       content-visibility: auto;
-      contain-intrinsic-size: 0 56px;
+      contain-intrinsic-size: 0 42px;
     }
   </style>
 </head>
@@ -342,13 +342,13 @@
         <section id="admin-sec-transaksi" class="hidden max-w-2xl mx-auto w-full flex-1 min-h-0 flex flex-col overflow-hidden">
           <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col flex-1 min-h-0">
             <!-- Header Atas Ringkas -->
-            <div class="p-3 md:p-4 border-b border-slate-100 space-y-2 bg-slate-50/40 shrink-0">
+            <div class="p-2.5 sm:p-3 border-b border-slate-100 space-y-1.5 bg-slate-50/40 shrink-0">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5">
                   <i data-lucide="history" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                  <h3 class="font-extrabold text-sm text-slate-900">Riwayat Transaksi</h3>
+                  <h3 class="font-extrabold text-xs sm:text-sm text-slate-900">Riwayat Transaksi</h3>
                 </div>
-                <span id="trx-history-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100/80 text-emerald-700 text-[11px] font-bold shrink-0">0 Transaksi</span>
+                <span id="trx-history-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100/80 text-emerald-700 text-[10px] sm:text-[11px] font-bold shrink-0">0 Transaksi</span>
               </div>
 
               <!-- Filter Compact -->
@@ -357,13 +357,13 @@
                 <div class="relative sm:col-span-5" id="filter-trx-anggota-wrapper">
                   <input type="hidden" id="filter-trx-anggota-id" value="">
                   <div class="relative">
-                    <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none"></i>
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2 pointer-events-none"></i>
                     <input type="text" id="filter-trx-anggota-search" autocomplete="off" enterkeyhint="done"
                       onfocus="openFilterTrxAnggotaDropdown()"
                       oninput="filterHistoryAnggotaDropdown()"
                       value="Semua Anggota"
                       placeholder="Semua Anggota (Nama / WA)..."
-                      class="w-full pl-8 pr-7 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 transition">
+                      class="w-full pl-8 pr-7 py-1 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 transition">
                     <button type="button" id="btn-reset-filter-trx-anggota" onclick="resetFilterTrxAnggota()"
                       class="hidden absolute right-1.5 top-1 p-0.5 text-slate-400 hover:text-rose-600 rounded-lg transition" title="Semua Anggota">
                       <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -379,7 +379,7 @@
                   <div class="relative flex-1 min-w-0">
                     <input type="hidden" id="filter-trx-tgl-dari" value="">
                     <button type="button" onclick="openCustomCalendar('dari')"
-                      class="w-full px-2.5 py-1.5 bg-white border border-slate-200 hover:border-emerald-400 rounded-xl text-[11px] text-left flex items-center justify-between gap-1 transition">
+                      class="w-full px-2.5 py-1 bg-white border border-slate-200 hover:border-emerald-400 rounded-xl text-[11px] text-left flex items-center justify-between gap-1 transition">
                       <span id="label-filter-tgl-dari" class="italic font-medium text-slate-400 truncate">pilih tanggal awal</span>
                       <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
                     </button>
@@ -388,13 +388,13 @@
                   <div class="relative flex-1 min-w-0">
                     <input type="hidden" id="filter-trx-tgl-sampai" value="">
                     <button type="button" onclick="openCustomCalendar('sampai')"
-                      class="w-full px-2.5 py-1.5 bg-white border border-slate-200 hover:border-emerald-400 rounded-xl text-[11px] text-left flex items-center justify-between gap-1 transition">
+                      class="w-full px-2.5 py-1 bg-white border border-slate-200 hover:border-emerald-400 rounded-xl text-[11px] text-left flex items-center justify-between gap-1 transition">
                       <span id="label-filter-tgl-sampai" class="italic font-medium text-slate-400 truncate">pilih tanggal akhir</span>
                       <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
                     </button>
                   </div>
                   <button type="button" id="btn-reset-filter-trx-tanggal" onclick="resetFilterTrxDateRange()"
-                    class="hidden p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl shrink-0 transition" title="Reset Tanggal (Semua Tanggal)">
+                    class="hidden p-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl shrink-0 transition" title="Reset Tanggal (Semua Tanggal)">
                     <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -402,15 +402,15 @@
 
               <!-- Ringkasan 3 Kolom Responsif -->
               <div class="grid grid-cols-3 gap-1 sm:gap-2">
-                <div class="bg-slate-900 text-white rounded-xl px-1.5 sm:px-3 py-2 min-w-0 flex flex-col justify-between">
+                <div class="bg-slate-900 text-white rounded-xl px-1.5 sm:px-3 py-1.5 min-w-0 flex flex-col justify-between">
                   <span class="block text-[9px] sm:text-[10px] font-semibold text-slate-300 leading-tight">Saldo</span>
                   <div id="riwayat-stat-saldo" class="text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-extrabold text-white leading-tight break-words tracking-tight mt-0.5">Rp 0</div>
                 </div>
-                <div class="bg-emerald-50 border border-emerald-200/80 rounded-xl px-1.5 sm:px-3 py-2 min-w-0 flex flex-col justify-between">
+                <div class="bg-emerald-50 border border-emerald-200/80 rounded-xl px-1.5 sm:px-3 py-1.5 min-w-0 flex flex-col justify-between">
                   <span class="block text-[9px] sm:text-[10px] font-semibold text-emerald-700 leading-tight">Setor (+)</span>
                   <div id="riwayat-stat-setor" class="text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-extrabold text-emerald-800 leading-tight break-words tracking-tight mt-0.5">Rp 0</div>
                 </div>
-                <div class="bg-rose-50 border border-rose-200/80 rounded-xl px-1.5 sm:px-3 py-2 min-w-0 flex flex-col justify-between">
+                <div class="bg-rose-50 border border-rose-200/80 rounded-xl px-1.5 sm:px-3 py-1.5 min-w-0 flex flex-col justify-between">
                   <span class="block text-[9px] sm:text-[10px] font-semibold text-rose-700 leading-tight">Tarik (-)</span>
                   <div id="riwayat-stat-tarik" class="text-[10.5px] min-[390px]:text-[11px] sm:text-xs font-extrabold text-rose-800 leading-tight break-words tracking-tight mt-0.5">Rp 0</div>
                 </div>
@@ -1815,34 +1815,34 @@
       const badgeColor = isMasuk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
       const amountColor = isMasuk ? 'text-emerald-600' : 'text-rose-600';
       const sign = isMasuk ? '+' : '-';
-      const rowPadClass = isCompactHome ? 'px-3 py-1.5 md:px-4 md:py-2' : 'p-4 cv-auto';
-      const iconBoxClass = isCompactHome ? 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl' : 'w-10 h-10 rounded-2xl';
-      const iconSizeClass = isCompactHome ? 'w-3.5 h-3.5 md:w-4 md:h-4' : 'w-5 h-5';
-      const nameSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-sm';
-      const dateSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px] md:text-xs' : 'text-[11px] sm:text-xs';
-      const noteSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px]' : 'text-[11px]';
-      const amountSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-sm';
+      const rowPadClass = isCompactHome ? 'px-3 py-1.5 md:px-4 md:py-2' : 'px-3 py-1.5 md:px-4 md:py-2 cv-auto';
+      const iconBoxClass = isCompactHome ? 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl' : 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl';
+      const iconSizeClass = isCompactHome ? 'w-3.5 h-3.5 md:w-4 md:h-4' : 'w-3.5 h-3.5 md:w-4 md:h-4';
+      const nameSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-[13px] md:text-sm';
+      const dateSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px] md:text-xs' : 'text-[10px] sm:text-[11px] md:text-xs';
+      const noteSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px]' : 'text-[10px] sm:text-[11px]';
+      const amountSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-[13px] md:text-sm';
       const iconSvg = isMasuk ? SVG_ICONS.arrowDownLeft(iconSizeClass) : SVG_ICONS.arrowUpRight(iconSizeClass);
 
       return `
-        <div class="${rowPadClass} flex items-center justify-between gap-2.5 hover:bg-slate-50/80 transition">
-          <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
+        <div class="${rowPadClass} flex items-center justify-between gap-2 hover:bg-slate-50/80 transition">
+          <div class="flex items-center gap-2 md:gap-2.5 min-w-0 flex-1">
             <div class="${iconBoxClass} ${badgeColor} flex items-center justify-center shrink-0">
               ${iconSvg}
             </div>
-            <div class="min-w-0">
-              <p class="font-bold ${nameSizeClass} text-slate-900 truncate leading-snug">${String(trx.namaAnggota || '').toUpperCase()}</p>
-              <div class="${dateSizeClass} text-slate-500 leading-snug mt-0.5">
-                <span>${formatTanggalIndo(trx.tanggal)}</span>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold ${nameSizeClass} text-slate-900 truncate leading-tight">${String(trx.namaAnggota || '').toUpperCase()}</p>
+              <div class="flex items-center gap-1.5 min-w-0 mt-0.5 leading-tight">
+                <span class="${dateSizeClass} text-slate-500 shrink-0">${formatTanggalIndo(trx.tanggal)}</span>
+                ${trx.catatan ? `<span class="text-slate-300 text-[10px] shrink-0">•</span><span class="${noteSizeClass} text-slate-400 truncate">${trx.catatan}</span>` : ''}
               </div>
-              ${trx.catatan ? `<p class="${noteSizeClass} text-slate-400 truncate mt-0.5 leading-snug">${trx.catatan}</p>` : ''}
             </div>
           </div>
-          <div class="flex items-center gap-2.5 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0">
             <span class="font-extrabold ${amountSizeClass} ${amountColor}">${sign} ${formatRupiah(trx.jumlah)}</span>
             ${allowDelete ? `
-              <button onclick="confirmDeleteTransaksi('${trx.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="Hapus Transaksi">
-                ${SVG_ICONS.trash2('w-4 h-4')}
+              <button onclick="confirmDeleteTransaksi('${trx.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Transaksi">
+                ${SVG_ICONS.trash2('w-3.5 h-3.5')}
               </button>
             ` : ''}
           </div>
