@@ -979,6 +979,8 @@
   <!-- ===================================================================== -->
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxXcEB1vOLvZVJGgnWo_KBbdzKJ0lQkTZS14PswGoLNTqrSXADUYaQXevgRrdn6-Ri6/exec';
+    const DEFAULT_NAMA_TABUNGAN = 'BuTab Ule Cell';
+    const DEFAULT_PIN_ANGGOTA = '123456';
 
     // Kumpulan SVG inline ringan untuk elemen dinamis (menghindari pemindaian ulang lucide.createIcons ke seluruh DOM)
     const SVG_ICONS = {
@@ -1366,11 +1368,11 @@
         } else if (job.type === 'DEL_TRX') {
           callGasApi('deleteTransaksi', { idTransaksi: p.idTrx }).then(onSuccess).catch(onFailure);
         } else if (job.type === 'ADD_ANGGOTA') {
-          callGasApi('addAnggota', { nama: p.nama, wa: p.wa, alamat: p.alamat, pin: p.defaultPin || '123456' }).then(onSuccess).catch(onFailure);
+          callGasApi('addAnggota', { nama: p.nama, wa: p.wa, alamat: p.alamat }).then(onSuccess).catch(onFailure);
         } else if (job.type === 'DEL_ANGGOTA') {
           callGasApi('deleteAnggota', { idAnggota: p.idAnggota, hapusTransaksi: true }).then(onSuccess).catch(onFailure);
         } else if (job.type === 'RESET_PIN') {
-          callGasApi('resetPinAnggota', { idAnggota: p.idAnggota, newPin: p.defaultPin || '123456' }).then(onSuccess).catch(onFailure);
+          callGasApi('resetPinAnggota', { idAnggota: p.idAnggota }).then(onSuccess).catch(onFailure);
         } else if (job.type === 'UPDATE_ADMIN_PROFILE') {
           callGasApi('updateAdminProfile', { namaTabungan: p.namaTab, newPasswordAdmin: p.newPass }).then(onSuccess).catch(onFailure);
         } else {
@@ -1459,24 +1461,9 @@
       updateOfflineBannerUI();
       
       const cachedAdm = loadAdminDataSnapshot();
-      if (cachedAdm && cachedAdm.namaTabungan) {
-        document.getElementById('login-title').innerText = cachedAdm.namaTabungan;
-      }
-
-      if (navigator.onLine) {
-        callGasApi('getInitialInfo')
-          .then((res) => {
-            isOfflineMode = false;
-            updateOfflineBannerUI();
-            if (res && res.namaTabungan) {
-              document.getElementById('login-title').innerText = res.namaTabungan;
-            }
-          })
-          .catch(() => {
-            isOfflineMode = true;
-            updateOfflineBannerUI();
-          });
-      } else {
+      const initialTitle = (cachedAdm && cachedAdm.namaTabungan) ? cachedAdm.namaTabungan : DEFAULT_NAMA_TABUNGAN;
+      document.getElementById('login-title').innerText = initialTitle;
+      if (!navigator.onLine) {
         isOfflineMode = true;
         updateOfflineBannerUI();
       }
@@ -2444,6 +2431,15 @@
       const wa = document.getElementById('new-ang-wa').value;
       const alamat = document.getElementById('new-ang-alamat').value;
 
+      if (adminDataCache && Array.isArray(adminDataCache.anggotaList)) {
+        const normNewWa = normalizePhoneNumber08(wa);
+        const dup = adminDataCache.anggotaList.find(a => normalizePhoneNumber08(a.wa) === normNewWa);
+        if (dup) {
+          showToast('Nomor WhatsApp sudah terdaftar (' + dup.nama + ')', 'error');
+          return;
+        }
+      }
+
       if (!navigator.onLine || isOfflineMode) {
         isOfflineMode = true;
         queueOfflineAddAnggota(nama, wa, alamat);
@@ -2451,7 +2447,7 @@
       }
 
       showLoading('Menambahkan anggota...');
-      callGasApi('addAnggota', { nama, wa, alamat, pin: '123456' })
+      callGasApi('addAnggota', { nama, wa, alamat })
         .then((res) => {
           hideLoading();
           isOfflineMode = false;
@@ -2857,7 +2853,7 @@
       }
 
       showLoading('Mereset PIN ke 123456...');
-      callGasApi('resetPinAnggota', { idAnggota: id, newPin: defaultPin })
+      callGasApi('resetPinAnggota', { idAnggota: id })
         .then((res) => {
           hideLoading();
           isOfflineMode = false;
@@ -3001,6 +2997,33 @@
       syncDynamicScreenHeight();
     }
 
+    let currentAngRiwayatList = [];
+    let currentAngRiwayatLimit = TRX_RENDER_BATCH;
+
+    function buildAnggotaTransactionRowHtml(trx) {
+      const isMasuk = trx.jenis === 'Setor';
+      const badgeColor = isMasuk
+        ? 'bg-emerald-100 text-emerald-700'
+        : 'bg-rose-100 text-rose-700';
+      const amountColor = isMasuk ? 'text-emerald-600' : 'text-rose-600';
+      const sign = isMasuk ? '+' : '-';
+      const labelJenis = isMasuk ? 'Setor' : 'Tarik';
+      const catatanText = trx.catatan ? String(trx.catatan).trim() : '';
+
+      return `
+        <div class="cv-auto px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="w-14 sm:w-16 py-1 rounded-lg text-center text-xs sm:text-sm font-extrabold ${badgeColor} shrink-0">${labelJenis}</span>
+            <div class="min-w-0 flex-1 flex flex-col justify-center">
+              <span class="text-xs sm:text-sm font-semibold text-slate-600 leading-snug">${formatTanggalIndo(trx.tanggal)}</span>
+              ${catatanText ? `<span class="text-xs sm:text-sm text-slate-400 truncate mt-0.5 leading-snug" title="${catatanText.replace(/"/g, '&quot;')}">${catatanText}</span>` : ''}
+            </div>
+          </div>
+          <span class="font-extrabold text-sm sm:text-base ${amountColor} shrink-0">${sign} ${formatRupiah(trx.jumlah)}</span>
+        </div>
+      `;
+    }
+
     function renderAnggotaTransactionItems(list, containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -3009,29 +3032,43 @@
         return;
       }
 
-      container.innerHTML = list.map(trx => {
-        const isMasuk = trx.jenis === 'Setor';
-        const badgeColor = isMasuk
-          ? 'bg-emerald-100 text-emerald-700'
-          : 'bg-rose-100 text-rose-700';
-        const amountColor = isMasuk ? 'text-emerald-600' : 'text-rose-600';
-        const sign = isMasuk ? '+' : '-';
-        const labelJenis = isMasuk ? 'Setor' : 'Tarik';
-        const catatanText = trx.catatan ? String(trx.catatan).trim() : '';
-
-        return `
-          <div class="cv-auto px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <span class="w-14 sm:w-16 py-1 rounded-lg text-center text-xs sm:text-sm font-extrabold ${badgeColor} shrink-0">${labelJenis}</span>
-              <div class="min-w-0 flex-1 flex flex-col justify-center">
-                <span class="text-xs sm:text-sm font-semibold text-slate-600 leading-snug">${formatTanggalIndo(trx.tanggal)}</span>
-                ${catatanText ? `<span class="text-xs sm:text-sm text-slate-400 truncate mt-0.5 leading-snug" title="${catatanText.replace(/"/g, '&quot;')}">${catatanText}</span>` : ''}
-              </div>
-            </div>
-            <span class="font-extrabold text-sm sm:text-base ${amountColor} shrink-0">${sign} ${formatRupiah(trx.jumlah)}</span>
+      currentAngRiwayatList = list;
+      currentAngRiwayatLimit = TRX_RENDER_BATCH;
+      const slice = list.slice(0, currentAngRiwayatLimit);
+      let html = slice.map(buildAnggotaTransactionRowHtml).join('');
+      if (list.length > currentAngRiwayatLimit) {
+        const sisa = list.length - currentAngRiwayatLimit;
+        html += `
+          <div id="btn-load-more-ang-wrap" class="p-3.5 text-center bg-slate-50/60">
+            <button type="button" onclick="loadMoreAnggotaTransactions()" class="px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold rounded-xl text-xs shadow-2xs transition">
+              Muat Lebih Banyak (${sisa} lagi)
+            </button>
           </div>
         `;
-      }).join('');
+      }
+      container.innerHTML = html;
+    }
+
+    function loadMoreAnggotaTransactions() {
+      const container = document.getElementById('ang-riwayat-list');
+      if (!container) return;
+      const oldBtn = document.getElementById('btn-load-more-ang-wrap');
+      if (oldBtn) oldBtn.remove();
+
+      const nextSlice = currentAngRiwayatList.slice(currentAngRiwayatLimit, currentAngRiwayatLimit + TRX_RENDER_BATCH);
+      currentAngRiwayatLimit += TRX_RENDER_BATCH;
+      let extraHtml = nextSlice.map(buildAnggotaTransactionRowHtml).join('');
+      if (currentAngRiwayatList.length > currentAngRiwayatLimit) {
+        const sisa = currentAngRiwayatList.length - currentAngRiwayatLimit;
+        extraHtml += `
+          <div id="btn-load-more-ang-wrap" class="p-3.5 text-center bg-slate-50/60">
+            <button type="button" onclick="loadMoreAnggotaTransactions()" class="px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold rounded-xl text-xs shadow-2xs transition">
+              Muat Lebih Banyak (${sisa} lagi)
+            </button>
+          </div>
+        `;
+      }
+      container.insertAdjacentHTML('beforeend', extraHtml);
     }
 
     function applyAnggotaDataToUI(data) {
