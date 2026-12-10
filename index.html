@@ -225,7 +225,7 @@
       </div>
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 text-center">
         <p class="text-[11px] font-semibold text-slate-500">&copy; 2026 BuTab Ule Cell</p>
-        <p class="text-[10px] text-slate-400 mt-0.5">v2.2</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">v2.3</p>
       </div>
     </div>
   </div>
@@ -291,7 +291,7 @@
           <div class="hidden md:flex items-center justify-between shrink-0">
             <div>
               <h1 class="text-2xl font-extrabold text-slate-900">Dashboard Tabungan</h1>
-              <p class="text-sm text-slate-500">Ringkasan kas masuk, keluar, dan aktivitas terbaru</p>
+              <p class="text-sm text-slate-500">Ringkasan kas masuk, keluar, aktivitas terbaru, dan peringkat saldo anggota</p>
             </div>
           </div>
 
@@ -321,19 +321,38 @@
             </div>
           </div>
 
-          <!-- 5 Transaksi Terakhir -->
-          <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col max-h-full min-h-0 mb-auto">
-            <div class="px-3.5 py-2 md:px-5 md:py-3.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-              <div class="flex items-center gap-2">
-                <i data-lucide="history" class="w-4 h-4 md:w-5 md:h-5 text-emerald-600"></i>
-                <h3 class="font-bold text-sm md:text-base text-slate-900">5 Transaksi Terakhir</h3>
+          <!-- Grid Responsif: 5 Transaksi Terakhir & 5 Peringkat Teratas Anggota -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4 flex-1 min-h-0 overflow-hidden">
+            <!-- 5 Transaksi Terakhir -->
+            <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col flex-1 min-h-0">
+              <div class="px-3.5 py-2 md:px-5 md:py-3.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="history" class="w-4 h-4 md:w-5 md:h-5 text-emerald-600"></i>
+                  <h3 class="font-bold text-sm md:text-base text-slate-900">5 Transaksi Terakhir</h3>
+                </div>
+                <button onclick="switchAdminMenu('transaksi')" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
+                  Lihat Semua
+                </button>
               </div>
-              <button onclick="switchAdminMenu('transaksi')" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
-                Lihat Semua
-              </button>
+              <div id="recent-transactions-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 min-h-0 overscroll-contain">
+                <!-- Diisi via JS -->
+              </div>
             </div>
-            <div id="recent-transactions-list" class="divide-y divide-slate-100 overflow-y-auto min-h-0 overscroll-contain">
-              <!-- Diisi via JS -->
+
+            <!-- 5 Peringkat Teratas Anggota -->
+            <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col flex-1 min-h-0">
+              <div class="px-3.5 py-2 md:px-5 md:py-3.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="trophy" class="w-4 h-4 md:w-5 md:h-5 text-amber-500"></i>
+                  <h3 class="font-bold text-sm md:text-base text-slate-900">5 Peringkat Teratas Anggota</h3>
+                </div>
+                <button onclick="openAnggotaLevelFromHome()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
+                  Semua Level
+                </button>
+              </div>
+              <div id="top-five-anggota-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 min-h-0 overscroll-contain">
+                <!-- Diisi via JS -->
+              </div>
             </div>
           </div>
         </section>
@@ -624,7 +643,7 @@
 
         <!-- Footer Hak Cipta & Versi (Duduk rapi tepat di atas tombol Tambah) -->
         <footer class="pt-1 pb-0.5 text-center shrink-0">
-          <p class="text-[10px] font-semibold text-slate-500 leading-tight">&copy; 2026 BuTab Ule Cell <span class="text-slate-400 font-normal">• v2.2</span></p>
+          <p class="text-[10px] font-semibold text-slate-500 leading-tight">&copy; 2026 BuTab Ule Cell <span class="text-slate-400 font-normal">• v2.3</span></p>
         </footer>
 
       </div>
@@ -795,7 +814,7 @@
 
         <!-- Footer Hak Cipta & Versi -->
         <footer class="pt-1 pb-0.5 text-center shrink-0">
-          <p class="text-[10px] font-semibold text-slate-500 leading-tight">&copy; 2026 BuTab Ule Cell <span class="text-slate-400 font-normal">• v2.2</span></p>
+          <p class="text-[10px] font-semibold text-slate-500 leading-tight">&copy; 2026 BuTab Ule Cell <span class="text-slate-400 font-normal">• v2.3</span></p>
         </footer>
 
       </div>
@@ -1360,6 +1379,7 @@
       document.getElementById('stat-jml-anggota').innerText = adminDataCache.jumlahAnggota;
 
       renderTransactionItems(adminDataCache.recentTransaksi, 'recent-transactions-list', false);
+      renderTopFiveAnggota();
       renderTrxAnggotaOptions('');
       renderAnggotaList();
       renderFilteredAllTransactions();
@@ -1666,6 +1686,14 @@
       document.getElementById('set-nama-tabungan').value = nama;
     }
 
+    function openAnggotaLevelFromHome() {
+      switchAdminMenu('anggota');
+      anggotaFilterStatus = 'semua';
+      anggotaSortByLevel = true;
+      updateAnggotaFilterButtons();
+      renderAnggotaList();
+    }
+
     function switchAdminMenu(menu) {
       const menus = ['home', 'transaksi', 'tambah', 'anggota', 'profil'];
       menus.forEach(m => {
@@ -1764,6 +1792,7 @@
 
           const recentFive = (data.allTransaksi && data.allTransaksi.length > 0) ? data.allTransaksi.slice(0, 5) : (data.recentTransaksi || []).slice(0, 5);
           renderTransactionItems(recentFive, 'recent-transactions-list', false);
+          renderTopFiveAnggota();
 
           const currentVal = document.getElementById('trx-anggota').value;
           if (currentVal) {
@@ -1799,6 +1828,52 @@
             showToast('Gagal memuat data dari server', 'error');
           }
         });
+    }
+
+    function renderTopFiveAnggota() {
+      const container = document.getElementById('top-five-anggota-list');
+      if (!container) return;
+
+      const list = (adminDataCache && Array.isArray(adminDataCache.anggotaList))
+        ? adminDataCache.anggotaList
+        : [];
+
+      const topFive = [...list]
+        .sort((a, b) => {
+          const diffSaldo = Number(b.saldo || 0) - Number(a.saldo || 0);
+          if (diffSaldo !== 0) return diffSaldo;
+          return String(a.nama || '').trim().localeCompare(String(b.nama || '').trim(), 'id', { sensitivity: 'base' });
+        })
+        .slice(0, 5);
+
+      if (topFive.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-400">Belum ada data anggota.</div>`;
+        return;
+      }
+
+      container.innerHTML = topFive.map((ang, idx) => {
+        const rank = idx + 1;
+        const saldoNum = Number(ang.saldo || 0);
+        let rankStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+        if (rank === 1) rankStyle = 'bg-amber-400 text-slate-950 border-amber-500 shadow-2xs';
+        else if (rank === 2) rankStyle = 'bg-slate-200 text-slate-800 border-slate-300';
+        else if (rank === 3) rankStyle = 'bg-orange-200 text-orange-900 border-orange-300';
+
+        const saldoColor = saldoNum > 0 ? 'text-emerald-600' : 'text-amber-600';
+
+        return `
+          <div class="px-3 py-1.5 md:px-4 md:py-2 flex items-center justify-between gap-2 hover:bg-slate-50/80 transition">
+            <div class="flex items-center gap-2 md:gap-2.5 min-w-0 flex-1">
+              <span class="w-7 h-7 md:w-8 md:h-8 rounded-lg border ${rankStyle} font-black text-xs flex items-center justify-center shrink-0">#${rank}</span>
+              <div class="min-w-0 flex-1">
+                <p class="font-bold text-xs sm:text-[13px] md:text-sm text-slate-900 truncate leading-tight">${String(ang.nama || '').toUpperCase()}</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 truncate leading-tight mt-0.5">${ang.wa || '-'}</p>
+              </div>
+            </div>
+            <span class="font-extrabold text-xs sm:text-[13px] md:text-sm ${saldoColor} shrink-0">${formatRupiah(saldoNum)}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     // Batas render bertahap agar list ratusan transaksi tetap super ringan di HP
@@ -2069,7 +2144,7 @@
         const saldoColorClass = isAktif
           ? 'text-emerald-600'
           : 'text-amber-600';
-        const safeNama = String(ang.nama || '').replace(/'/g, "\'");
+        const safeNama = String(ang.nama || '').replace(/'/g, "\\'");
 
         return `
           <div class="cv-auto p-3.5 sm:px-4 sm:py-3.5 ${rowBgClass} transition space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
@@ -2593,7 +2668,7 @@
         htmlItems += '<div class="p-3.5 text-xs text-slate-400 text-center">Anggota tidak ditemukan</div>';
       } else {
         htmlItems += filtered.map(ang => `
-          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\'")}')"
+          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\\'")}')"
             class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 transition flex items-center justify-between gap-2 ${selectedId === ang.id ? 'bg-emerald-50/70' : ''}">
             <div class="min-w-0">
               <div class="text-sm font-bold text-slate-800 truncate">${String(ang.nama || '').toUpperCase()}</div>
