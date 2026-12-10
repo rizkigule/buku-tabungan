@@ -331,10 +331,10 @@
                   <h3 class="font-bold text-sm md:text-base text-slate-900">5 Transaksi Terakhir</h3>
                 </div>
                 <button onclick="switchAdminMenu('transaksi')" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">
-                  Lihat Semua
+                  Semua Transaksi
                 </button>
               </div>
-              <div id="recent-transactions-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 min-h-0 overscroll-contain">
+              <div id="recent-transactions-list" class="divide-y divide-slate-100 overflow-hidden flex-1 min-h-0 flex flex-col justify-center">
                 <!-- Diisi via JS -->
               </div>
             </div>
@@ -1886,26 +1886,29 @@
       const badgeColor = isMasuk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
       const amountColor = isMasuk ? 'text-emerald-600' : 'text-rose-600';
       const sign = isMasuk ? '+' : '-';
-      const rowPadClass = isCompactHome ? 'px-3 py-1.5 md:px-4 md:py-2' : 'px-3 py-1.5 md:px-4 md:py-2 cv-auto';
-      const iconBoxClass = isCompactHome ? 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl' : 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl';
-      const iconSizeClass = isCompactHome ? 'w-3.5 h-3.5 md:w-4 md:h-4' : 'w-3.5 h-3.5 md:w-4 md:h-4';
-      const nameSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-[13px] md:text-sm';
-      const dateSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px] md:text-xs' : 'text-[10px] sm:text-[11px] md:text-xs';
-      const noteSizeClass = isCompactHome ? 'text-[10px] sm:text-[11px]' : 'text-[10px] sm:text-[11px]';
-      const amountSizeClass = isCompactHome ? 'text-xs sm:text-[13px] md:text-sm' : 'text-xs sm:text-[13px] md:text-sm';
+      const rowPadClass = isCompactHome ? 'px-2.5 py-1 md:px-4 md:py-1.5' : 'px-3 py-1.5 md:px-4 md:py-2 cv-auto';
+      const iconBoxClass = isCompactHome ? 'w-6 h-6 md:w-7 md:h-7 rounded-md md:rounded-lg' : 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl';
+      const iconSizeClass = isCompactHome ? 'w-3 h-3 md:w-3.5 md:h-3.5' : 'w-3.5 h-3.5 md:w-4 md:h-4';
+      const nameSizeClass = isCompactHome ? 'text-[11px] sm:text-xs md:text-[13px]' : 'text-xs sm:text-[13px] md:text-sm';
+      const dateSizeClass = isCompactHome ? 'text-[9.5px] sm:text-[10.5px] md:text-[11px]' : 'text-[10px] sm:text-[11px] md:text-xs';
+      const noteSizeClass = isCompactHome ? 'text-[9.5px] sm:text-[10.5px]' : 'text-[10px] sm:text-[11px]';
+      const amountSizeClass = isCompactHome ? 'text-[11px] sm:text-xs md:text-[13px]' : 'text-xs sm:text-[13px] md:text-sm';
       const iconSvg = isMasuk ? SVG_ICONS.arrowDownLeft(iconSizeClass) : SVG_ICONS.arrowUpRight(iconSizeClass);
+
+      const innerGapClass = isCompactHome ? 'gap-1.5 md:gap-2' : 'gap-2 md:gap-2.5';
+      const subRowMarginClass = isCompactHome ? 'mt-0' : 'mt-0.5';
 
       return `
         <div class="${rowPadClass} flex items-center justify-between gap-2 hover:bg-slate-50/80 transition">
-          <div class="flex items-center gap-2 md:gap-2.5 min-w-0 flex-1">
+          <div class="flex items-center ${innerGapClass} min-w-0 flex-1">
             <div class="${iconBoxClass} ${badgeColor} flex items-center justify-center shrink-0">
               ${iconSvg}
             </div>
             <div class="min-w-0 flex-1">
               <p class="font-bold ${nameSizeClass} text-slate-900 truncate leading-tight">${String(trx.namaAnggota || '').toUpperCase()}</p>
-              <div class="flex items-center gap-1.5 min-w-0 mt-0.5 leading-tight">
+              <div class="flex items-center gap-1 min-w-0 ${subRowMarginClass} leading-none">
                 <span class="${dateSizeClass} text-slate-500 shrink-0">${formatTanggalIndo(trx.tanggal)}</span>
-                ${trx.catatan ? `<span class="text-slate-300 text-[10px] shrink-0">•</span><span class="${noteSizeClass} text-slate-400 truncate">${trx.catatan}</span>` : ''}
+                ${trx.catatan ? `<span class="text-slate-300 text-[9px] shrink-0">•</span><span class="${noteSizeClass} text-slate-400 truncate">${trx.catatan}</span>` : ''}
               </div>
             </div>
           </div>
