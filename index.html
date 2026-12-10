@@ -1832,6 +1832,13 @@
         });
     }
 
+    function getRankBadgeInlineStyle(rank) {
+      if (rank === 1) return 'background-color: #D4AF37; border-color: #B5952F; color: #0F172A;'; // Emas
+      if (rank === 2) return 'background-color: #C0C0C0; border-color: #A6A6A6; color: #0F172A;'; // Perak
+      if (rank === 3) return 'background-color: #CD7F32; border-color: #B06A25; color: #FFFFFF;'; // Perunggu
+      return 'background-color: #D3D3D3; border-color: #BDBDBD; color: #1E293B;';               // Peringkat 4+
+    }
+
     function renderTopFiveAnggota() {
       const container = document.getElementById('top-five-anggota-list');
       if (!container) return;
@@ -1856,17 +1863,15 @@
       container.innerHTML = topFive.map((ang, idx) => {
         const rank = idx + 1;
         const saldoNum = Number(ang.saldo || 0);
-        let rankStyle = 'bg-slate-100 text-slate-700 border-slate-200';
-        if (rank === 1) rankStyle = 'bg-amber-400 text-slate-950 border-amber-500 shadow-2xs';
-        else if (rank === 2) rankStyle = 'bg-slate-200 text-slate-800 border-slate-300';
-        else if (rank === 3) rankStyle = 'bg-orange-200 text-orange-900 border-orange-300';
+        const rankInlineStyle = getRankBadgeInlineStyle(rank);
+        const rankShadowClass = rank === 1 ? 'shadow-2xs' : '';
 
         const saldoColor = saldoNum > 0 ? 'text-emerald-600' : 'text-amber-600';
 
         return `
           <div class="px-3 py-1.5 md:px-4 md:py-2 flex items-center justify-between gap-2 hover:bg-slate-50/80 transition">
             <div class="flex items-center gap-2 md:gap-2.5 min-w-0 flex-1">
-              <span class="w-7 h-7 md:w-8 md:h-8 rounded-lg border ${rankStyle} font-black text-xs flex items-center justify-center shrink-0">#${rank}</span>
+              <span style="${rankInlineStyle}" class="w-7 h-7 md:w-8 md:h-8 rounded-lg border ${rankShadowClass} font-black text-xs flex items-center justify-center shrink-0">#${rank}</span>
               <div class="min-w-0 flex-1">
                 <p class="font-bold text-xs sm:text-[13px] md:text-sm text-slate-900 truncate leading-tight">${String(ang.nama || '').toUpperCase()}</p>
                 <p class="text-[10px] sm:text-[11px] text-slate-400 truncate leading-tight mt-0.5">${ang.wa || '-'}</p>
@@ -2133,11 +2138,9 @@
         const rankNum = rankMap[ang.id] || 0;
         let rankBadgeHtml = '';
         if (anggotaSortByLevel && rankNum > 0) {
-          let rankStyle = 'bg-indigo-100 text-indigo-800 border-indigo-200';
-          if (rankNum === 1) rankStyle = 'bg-amber-400 text-slate-950 border-amber-500 shadow-2xs';
-          else if (rankNum === 2) rankStyle = 'bg-slate-200 text-slate-800 border-slate-300';
-          else if (rankNum === 3) rankStyle = 'bg-orange-200 text-orange-900 border-orange-300';
-          rankBadgeHtml = `<span class="px-1.5 py-0.5 rounded-md border ${rankStyle} text-[10px] font-black tracking-wide shrink-0">#${rankNum}</span>`;
+          const rankInlineStyle = getRankBadgeInlineStyle(rankNum);
+          const rankShadowClass = rankNum === 1 ? 'shadow-2xs' : '';
+          rankBadgeHtml = `<span style="${rankInlineStyle}" class="px-1.5 py-0.5 rounded-md border ${rankShadowClass} text-[10px] font-black tracking-wide shrink-0">#${rankNum}</span>`;
         }
 
         const avatarClass = isAktif
@@ -2149,7 +2152,7 @@
         const saldoColorClass = isAktif
           ? 'text-emerald-600'
           : 'text-amber-600';
-        const safeNama = String(ang.nama || '').replace(/'/g, "\\'");
+        const safeNama = String(ang.nama || '').replace(/'/g, "\'");
 
         return `
           <div class="cv-auto p-3.5 sm:px-4 sm:py-3.5 ${rowBgClass} transition space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
@@ -2673,7 +2676,7 @@
         htmlItems += '<div class="p-3.5 text-xs text-slate-400 text-center">Anggota tidak ditemukan</div>';
       } else {
         htmlItems += filtered.map(ang => `
-          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\\'")}')"
+          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\'")}')"
             class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 transition flex items-center justify-between gap-2 ${selectedId === ang.id ? 'bg-emerald-50/70' : ''}">
             <div class="min-w-0">
               <div class="text-sm font-bold text-slate-800 truncate">${String(ang.nama || '').toUpperCase()}</div>
@@ -3220,11 +3223,11 @@
       container.insertAdjacentHTML('beforeend', extraHtml);
     }
 
-    function getRankStarColorClass(rank) {
-      if (rank === 1) return 'text-amber-300';   // Emas (#1)
-      if (rank === 2) return 'text-slate-200';   // Perak (#2)
-      if (rank === 3) return 'text-orange-300';  // Perunggu (#3)
-      return 'text-white/40';                    // Peringkat #4 ke bawah
+    function getRankStarHexColor(rank) {
+      if (rank === 1) return '#D4AF37'; // Emas (#1)
+      if (rank === 2) return '#C0C0C0'; // Perak (#2)
+      if (rank === 3) return '#CD7F32'; // Perunggu (#3)
+      return '#D3D3D3';                 // Peringkat #4 sampai seterusnya
     }
 
     function renderAnggotaRankStar(saldoAnggota, serverRank = null, totalAnggota = null) {
@@ -3257,12 +3260,13 @@
 
       if (!rank || rank < 1) {
         badgeEl.className = 'hidden';
+        badgeEl.style.color = '';
         badgeEl.innerHTML = '';
         return;
       }
 
-      const starColorClass = getRankStarColorClass(rank);
-      badgeEl.className = `inline-flex items-center justify-center shrink-0 ${starColorClass}`;
+      badgeEl.className = 'inline-flex items-center justify-center shrink-0 drop-shadow-xs';
+      badgeEl.style.color = getRankStarHexColor(rank);
       badgeEl.title = totalAnggota ? `Peringkat #${rank} dari ${totalAnggota} anggota` : `Peringkat #${rank}`;
       badgeEl.innerHTML = SVG_ICONS.starSm;
     }
