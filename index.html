@@ -508,12 +508,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tanggal</label>
-                  <input type="hidden" id="trx-tanggal" value="">
-                  <button type="button" onclick="openCustomCalendar('trx')"
-                    class="w-full px-3.5 py-2 bg-slate-50 hover:bg-white border border-slate-200 hover:border-emerald-500 rounded-xl text-xs sm:text-sm font-bold text-slate-900 flex items-center justify-between gap-2 transition">
-                    <span id="label-trx-tanggal" class="truncate">-</span>
-                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                  </button>
+                  <input type="date" id="trx-tanggal" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500 focus:bg-white">
                 </div>
               </div>
 
@@ -876,6 +871,55 @@
     </div>
   </div>
 
+  <!-- Modal Edit Anggota -->
+  <div id="modal-edit-anggota" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-50 hidden items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] my-auto">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">Edit Data Anggota</h3>
+          <p class="text-[11px] text-slate-400 font-semibold mt-0.5">ID Anggota: <span id="edit-ang-id-label" class="text-slate-600 font-bold">-</span> (tetap)</p>
+        </div>
+        <button onclick="closeModal('modal-edit-anggota')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleEditAnggota(event)" class="modal-scroll-area p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="edit-ang-id">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Lengkap</label>
+          <div class="relative">
+            <input type="text" id="edit-ang-nama" enterkeyhint="done" oninput="this.value=this.value.toUpperCase()" required placeholder="NAMA ANGGOTA" class="w-full pl-4 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm uppercase focus:outline-none focus:border-emerald-500">
+            <button type="button" onclick="clearEditField('edit-ang-nama')" title="Kosongkan Nama" class="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-rose-600 rounded-lg transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nomor WhatsApp</label>
+          <div class="relative">
+            <input type="tel" id="edit-ang-wa" enterkeyhint="done" inputmode="numeric" pattern="[0-9]*" oninput="this.value=normalizePhoneNumber08(this.value)" required placeholder="08123456789" class="w-full pl-4 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+            <button type="button" onclick="clearEditField('edit-ang-wa')" title="Kosongkan Nomor WA" class="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-rose-600 rounded-lg transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Alamat</label>
+          <div class="relative">
+            <textarea id="edit-ang-alamat" enterkeyhint="done" rows="2" placeholder="Alamat lengkap / RT RW (kosongkan jika dihapus)" class="w-full pl-4 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500"></textarea>
+            <button type="button" onclick="clearEditField('edit-ang-alamat')" title="Kosongkan Alamat" class="absolute right-2.5 top-2.5 p-1 text-slate-400 hover:text-rose-600 rounded-lg transition">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('modal-edit-anggota')" class="flex-1 py-3 bg-slate-100 text-slate-700 font-bold rounded-xl text-sm">Batal</button>
+          <button type="submit" class="flex-1 py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-sm shadow-md">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Konfirmasi Reset PIN Anggota -->
   <div id="modal-reset-pin" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-[60] hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden p-6 text-center">
@@ -1031,6 +1075,7 @@
       trash2: (cls) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`,
       phoneSm: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 text-slate-400"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
       keyRoundSm: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>',
+      editSm: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>',
       usersEmerald: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-600"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
       checkEmerald: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-600 shrink-0"><path d="M20 6 9 17l-5-5"/></svg>'
     };
@@ -1403,6 +1448,8 @@
           callGasApi('deleteTransaksi', { idTransaksi: p.idTrx }).then(onSuccess).catch(onFailure);
         } else if (job.type === 'ADD_ANGGOTA') {
           callGasApi('addAnggota', { nama: p.nama, wa: p.wa, alamat: p.alamat }).then(onSuccess).catch(onFailure);
+        } else if (job.type === 'EDIT_ANGGOTA') {
+          callGasApi('editAnggota', { idAnggota: p.idAnggota, nama: p.nama, wa: p.wa, alamat: p.alamat }).then(onSuccess).catch(onFailure);
         } else if (job.type === 'DEL_ANGGOTA') {
           callGasApi('deleteAnggota', { idAnggota: p.idAnggota, hapusTransaksi: true }).then(onSuccess).catch(onFailure);
         } else if (job.type === 'RESET_PIN') {
@@ -1529,14 +1576,6 @@
       return `${hari} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
     }
 
-    function syncTrxTanggalLabel() {
-      const dateInput = document.getElementById('trx-tanggal');
-      const labelEl = document.getElementById('label-trx-tanggal');
-      if (dateInput && labelEl) {
-        labelEl.innerText = dateInput.value ? formatTanggalIndo(dateInput.value) : '-';
-      }
-    }
-
     function setTodayDate() {
       const now = new Date();
       const year = now.getFullYear();
@@ -1545,7 +1584,6 @@
       const todayLocal = `${year}-${month}-${day}`;
       const dateInput = document.getElementById('trx-tanggal');
       if (dateInput) dateInput.value = todayLocal;
-      syncTrxTanggalLabel();
     }
 
     function togglePasswordVisibility(inputId, iconWrapId) {
@@ -2192,18 +2230,22 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:flex items-center gap-2 pt-2 border-t border-slate-100/80 sm:pt-0 sm:border-t-0 shrink-0">
-              <button onclick="openResetPinModal('${ang.id}', '${safeNama}')" title="Reset PIN" class="py-2 px-3 bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-bold">
+            <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 pt-2 border-t border-slate-100/80 sm:pt-0 sm:border-t-0 shrink-0">
+              <button type="button" onclick="openResetPinModal('${ang.id}', '${safeNama}')" title="Reset PIN" class="py-2 px-2 sm:px-2.5 bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 rounded-xl transition flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold whitespace-nowrap">
                 ${SVG_ICONS.keyRoundSm}
                 <span>Reset PIN</span>
               </button>
+              <button type="button" onclick="openModalEditAnggota('${ang.id}')" title="Edit Data Anggota" class="py-2 px-2 sm:px-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl transition flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold whitespace-nowrap">
+                ${SVG_ICONS.editSm}
+                <span>Edit</span>
+              </button>
               ${isAktif ? `
-                <button type="button" disabled title="Anggota tidak dapat dihapus karena masih memiliki saldo (${formatRupiah(ang.saldo)})" class="py-2 px-3 bg-slate-100 text-slate-400 rounded-xl opacity-60 cursor-not-allowed flex items-center justify-center gap-1.5 text-xs font-bold select-none">
+                <button type="button" disabled title="Anggota tidak dapat dihapus karena masih memiliki saldo (${formatRupiah(ang.saldo)})" class="py-2 px-2 sm:px-2.5 bg-slate-100 text-slate-400 rounded-xl opacity-60 cursor-not-allowed flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold select-none whitespace-nowrap">
                   ${SVG_ICONS.trash2('w-3.5 h-3.5')}
                   <span>Hapus</span>
                 </button>
               ` : `
-                <button type="button" onclick="confirmDeleteAnggota('${ang.id}', '${safeNama}', ${ang.saldo})" title="Hapus Anggota" class="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition flex items-center justify-center gap-1.5 text-xs font-bold">
+                <button type="button" onclick="confirmDeleteAnggota('${ang.id}', '${safeNama}', ${ang.saldo})" title="Hapus Anggota" class="py-2 px-2 sm:px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold whitespace-nowrap">
                   ${SVG_ICONS.trash2('w-3.5 h-3.5')}
                   <span>Hapus</span>
                 </button>
@@ -2632,6 +2674,125 @@
         });
     }
 
+    function clearEditField(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = '';
+        el.focus();
+      }
+    }
+
+    function openModalEditAnggota(idAnggota) {
+      if (!adminDataCache || !Array.isArray(adminDataCache.anggotaList)) return;
+      const ang = adminDataCache.anggotaList.find(a => a.id === idAnggota);
+      if (!ang) {
+        showToast('Data anggota tidak ditemukan', 'error');
+        return;
+      }
+      document.getElementById('edit-ang-id').value = ang.id;
+      document.getElementById('edit-ang-id-label').innerText = ang.id;
+      document.getElementById('edit-ang-nama').value = String(ang.nama || '').toUpperCase();
+      document.getElementById('edit-ang-wa').value = normalizePhoneNumber08(ang.wa || '');
+      document.getElementById('edit-ang-alamat').value = ang.alamat || '';
+      openModal('modal-edit-anggota');
+    }
+
+    function queueOfflineEditAnggota(idAnggota, nama, wa, alamat) {
+      if (adminDataCache && Array.isArray(adminDataCache.anggotaList)) {
+        const ang = adminDataCache.anggotaList.find(a => a.id === idAnggota);
+        if (ang) {
+          ang.nama = nama;
+          ang.wa = wa;
+          ang.alamat = alamat;
+        }
+        (adminDataCache.allTransaksi || []).forEach(t => {
+          if (t.idAnggota === idAnggota) {
+            t.namaAnggota = nama;
+          }
+        });
+        applyAdminCacheToUI();
+      }
+
+      if (String(idAnggota).startsWith('OFF-AGG-')) {
+        const q = getOfflineQueue();
+        const addJob = q.find(item => item.type === 'ADD_ANGGOTA' && item.payload && item.payload.tempId === idAnggota);
+        if (addJob) {
+          addJob.label = `Tambah Anggota • ${nama}`;
+          addJob.detail = `WA: ${wa} • PIN Default: 123456`;
+          addJob.payload.nama = nama;
+          addJob.payload.wa = wa;
+          addJob.payload.alamat = alamat;
+          saveOfflineQueue(q);
+          closeModal('modal-edit-anggota');
+          showToast('Data anggota pada antrian offline diperbarui');
+          return;
+        }
+      }
+
+      enqueueOfflineJob(
+        'EDIT_ANGGOTA',
+        `Edit Anggota • ${nama}`,
+        `ID: ${idAnggota} • WA: ${wa}`,
+        { idAnggota, nama, wa, alamat }
+      );
+      closeModal('modal-edit-anggota');
+      showToast('Mode Offline: Perubahan anggota disimpan ke antrian');
+    }
+
+    function handleEditAnggota(e) {
+      e.preventDefault();
+      const idAnggota = document.getElementById('edit-ang-id').value;
+      const nama = document.getElementById('edit-ang-nama').value.trim().toUpperCase();
+      const wa = normalizePhoneNumber08(document.getElementById('edit-ang-wa').value);
+      const alamat = document.getElementById('edit-ang-alamat').value.trim();
+
+      if (!nama || !wa) {
+        showToast('Nama dan Nomor WhatsApp wajib diisi', 'error');
+        return;
+      }
+
+      if (adminDataCache && Array.isArray(adminDataCache.anggotaList)) {
+        const dup = adminDataCache.anggotaList.find(
+          a => a.id !== idAnggota && normalizePhoneNumber08(a.wa) === wa
+        );
+        if (dup) {
+          showToast('Nomor WhatsApp sudah terdaftar (' + String(dup.nama || '').toUpperCase() + ')', 'error');
+          document.getElementById('edit-ang-wa').focus();
+          return;
+        }
+      }
+
+      if (!navigator.onLine || isOfflineMode) {
+        isOfflineMode = true;
+        queueOfflineEditAnggota(idAnggota, nama, wa, alamat);
+        return;
+      }
+
+      showLoading('Menyimpan perubahan...');
+      callGasApi('editAnggota', { idAnggota, nama, wa, alamat })
+        .then((res) => {
+          hideLoading();
+          isOfflineMode = false;
+          updateOfflineBannerUI();
+          if (res.success) {
+            showToast(res.message);
+            closeModal('modal-edit-anggota');
+            loadAdminData(true);
+          } else {
+            showToast(res.message, 'error');
+          }
+        })
+        .catch((err) => {
+          hideLoading();
+          if (isNetworkError(err)) {
+            isOfflineMode = true;
+            queueOfflineEditAnggota(idAnggota, nama, wa, alamat);
+          } else {
+            showToast('Gagal menyimpan perubahan anggota', 'error');
+          }
+        });
+    }
+
     function resetAllTrxHistoryFilters() {
       const idEl = document.getElementById('filter-trx-anggota-id');
       const searchEl = document.getElementById('filter-trx-anggota-search');
@@ -2749,16 +2910,9 @@
       }
     }
 
-    function getCustomCalendarTargetInputId(target) {
-      if (target === 'trx') return 'trx-tanggal';
-      if (target === 'dari') return 'filter-trx-tgl-dari';
-      return 'filter-trx-tgl-sampai';
-    }
-
     function openCustomCalendar(target) {
       customCalTarget = target;
-      const targetEl = document.getElementById(getCustomCalendarTargetInputId(target));
-      const curVal = targetEl ? targetEl.value : '';
+      const curVal = document.getElementById(target === 'dari' ? 'filter-trx-tgl-dari' : 'filter-trx-tgl-sampai').value;
       if (curVal && curVal.split('-').length === 3) {
         const parts = curVal.split('-');
         customCalYear = parseInt(parts[0], 10);
@@ -2770,15 +2924,7 @@
       }
       const subEl = document.getElementById('cal-modal-subtitle');
       if (subEl) {
-        if (target === 'trx') {
-          subEl.innerText = 'Pilih Tanggal Transaksi';
-        } else {
-          subEl.innerText = target === 'dari' ? 'Pilih Tanggal Awal' : 'Pilih Tanggal Akhir';
-        }
-      }
-      const clearBtn = document.getElementById('btn-cal-clear-target');
-      if (clearBtn) {
-        clearBtn.classList.toggle('hidden', target === 'trx');
+        subEl.innerText = target === 'dari' ? 'Pilih Tanggal Awal' : 'Pilih Tanggal Akhir';
       }
       renderCustomCalendarGrid();
       openModal('modal-custom-calendar');
@@ -2811,8 +2957,7 @@
 
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const selectedTargetEl = document.getElementById(getCustomCalendarTargetInputId(customCalTarget));
-      const selectedVal = selectedTargetEl ? selectedTargetEl.value : '';
+      const selectedVal = document.getElementById(customCalTarget === 'dari' ? 'filter-trx-tgl-dari' : 'filter-trx-tgl-sampai').value;
 
       let cells = '';
       for (let i = 0; i < firstDay; i++) {
@@ -2843,15 +2988,7 @@
     }
 
     function pickCustomCalendarDate(dateStr) {
-      if (customCalTarget === 'trx') {
-        const trxDateEl = document.getElementById('trx-tanggal');
-        if (trxDateEl) trxDateEl.value = dateStr;
-        syncTrxTanggalLabel();
-        closeModal('modal-custom-calendar');
-        return;
-      }
-
-      const targetInput = document.getElementById(getCustomCalendarTargetInputId(customCalTarget));
+      const targetInput = document.getElementById(customCalTarget === 'dari' ? 'filter-trx-tgl-dari' : 'filter-trx-tgl-sampai');
       if (targetInput) targetInput.value = dateStr;
 
       const dariEl = document.getElementById('filter-trx-tgl-dari');
@@ -2875,11 +3012,7 @@
     }
 
     function clearCustomCalendarTarget() {
-      if (customCalTarget === 'trx') {
-        closeModal('modal-custom-calendar');
-        return;
-      }
-      const targetInput = document.getElementById(getCustomCalendarTargetInputId(customCalTarget));
+      const targetInput = document.getElementById(customCalTarget === 'dari' ? 'filter-trx-tgl-dari' : 'filter-trx-tgl-sampai');
       if (targetInput) targetInput.value = '';
       closeModal('modal-custom-calendar');
       onFilterTrxDateChange();
@@ -3344,6 +3477,7 @@
 
     const modalIdsList = [
       'modal-add-anggota',
+      'modal-edit-anggota',
       'modal-reset-pin',
       'modal-confirm-delete',
       'modal-sync-queue',
