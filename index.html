@@ -710,7 +710,7 @@
     <header class="safe-top-header md:hidden bg-emerald-700 text-white px-4 pb-2.5 shrink-0 z-30 shadow-md flex items-center justify-between">
       <div>
         <h1 id="ang-mobile-title" class="font-bold text-base leading-tight">Buku Tabungan</h1>
-        <p id="ang-mobile-subtitle" class="text-base sm:text-lg font-extrabold text-white leading-snug mt-0.5">Assalamualaikum, Anggota</p>
+        <p id="ang-mobile-subtitle" class="text-base sm:text-lg font-normal text-white leading-snug mt-0.5"><span class="italic font-normal">Assalamualaikum,</span> <span class="font-extrabold">Anggota</span></p>
       </div>
     </header>
 
@@ -722,7 +722,7 @@
         <section id="ang-sec-home" class="flex flex-col gap-2 md:gap-4 flex-1 min-h-0 overflow-hidden">
           <div class="hidden md:flex items-center justify-between shrink-0">
             <div>
-              <h1 id="ang-web-greeting" class="text-2xl md:text-3xl font-extrabold text-slate-900">Assalamualaikum, Anggota</h1>
+              <h1 id="ang-web-greeting" class="text-2xl md:text-3xl font-normal text-slate-900"><span class="italic font-normal">Assalamualaikum,</span> <span class="font-extrabold">Anggota</span></h1>
               <p class="text-sm text-slate-500">Pantau jumlah saldo dan riwayat tabungan Anda</p>
             </div>
           </div>
@@ -3089,8 +3089,8 @@
       document.getElementById('ang-sidebar-title').innerText = namaTabungan;
       document.getElementById('ang-mobile-title').innerText = namaTabungan;
       const namaAnggotaUpper = String(user.nama || '').toUpperCase();
-      document.getElementById('ang-mobile-subtitle').innerText = 'Assalamualaikum, ' + namaAnggotaUpper;
-      document.getElementById('ang-web-greeting').innerText = 'Assalamualaikum, ' + namaAnggotaUpper;
+      document.getElementById('ang-mobile-subtitle').innerHTML = `<span class="italic font-normal">Assalamualaikum,</span> <span class="font-extrabold">${namaAnggotaUpper}</span>`;
+      document.getElementById('ang-web-greeting').innerHTML = `<span class="italic font-normal">Assalamualaikum,</span> <span class="font-extrabold">${namaAnggotaUpper}</span>`;
 
       document.getElementById('ang-avatar-initial').innerText = user.nama.charAt(0).toUpperCase();
       document.getElementById('ang-profil-nama').innerText = namaAnggotaUpper;
