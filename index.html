@@ -508,7 +508,12 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Tanggal</label>
-                  <input type="date" id="trx-tanggal" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500 focus:bg-white">
+                  <input type="hidden" id="trx-tanggal" value="">
+                  <button type="button" onclick="openCustomCalendar('trx')"
+                    class="w-full px-3.5 py-2 bg-slate-50 hover:bg-white border border-slate-200 hover:border-emerald-500 rounded-xl text-xs sm:text-sm font-bold text-slate-900 flex items-center justify-between gap-2 transition">
+                    <span id="label-trx-tanggal" class="truncate">-</span>
+                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                  </button>
                 </div>
               </div>
 
@@ -1524,6 +1529,14 @@
       return `${hari} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
     }
 
+    function syncTrxTanggalLabel() {
+      const dateInput = document.getElementById('trx-tanggal');
+      const labelEl = document.getElementById('label-trx-tanggal');
+      if (dateInput && labelEl) {
+        labelEl.innerText = dateInput.value ? formatTanggalIndo(dateInput.value) : '-';
+      }
+    }
+
     function setTodayDate() {
       const now = new Date();
       const year = now.getFullYear();
@@ -1532,6 +1545,7 @@
       const todayLocal = `${year}-${month}-${day}`;
       const dateInput = document.getElementById('trx-tanggal');
       if (dateInput) dateInput.value = todayLocal;
+      syncTrxTanggalLabel();
     }
 
     function togglePasswordVisibility(inputId, iconWrapId) {
@@ -2735,9 +2749,16 @@
       }
     }
 
+    function getCustomCalendarTargetInputId(target) {
+      if (target === 'trx') return 'trx-tanggal';
+      if (target === 'dari') return 'filter-trx-tgl-dari';
+      return 'filter-trx-tgl-sampai';
+    }
+
     function openCustomCalendar(target) {
       customCalTarget = target;
-      const curVal = document.getElementById(target === 'dari' ? 'filter-trx-tgl-dari' : 'filter-trx-tgl-sampai').value;
+      const targetEl = document.getElementById(getCustomCalendarTargetInputId(target));
+      const curVal = targetEl ? targetEl.value : '';
       if (curVal && curVal.split('-').length === 3) {
         const parts = curVal.split('-');
         customCalYear = parseInt(parts[0], 10);
@@ -2749,7 +2770,15 @@
       }
       const subEl = document.getElementById('cal-modal-subtitle');
       if (subEl) {
-        subEl.innerText = target === 'dari' ? 'Pilih Tanggal Awal' : 'Pilih Tanggal Akhir';
+        if (target === 'trx') {
+          subEl.innerText = 'Pilih Tanggal Transaksi';
+        } else {
+          subEl.innerText = target === 'dari' ? 'Pilih Tanggal Awal' : 'Pilih Tanggal Akhir';
+        }
+      }
+      const clearBtn = document.getElementById('btn-cal-clear-target');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', target === 'trx');
       }
       renderCustomCalendarGrid();
       openModal('modal-custom-calendar');
@@ -2782,7 +2811,8 @@
 
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const selectedVal = document.getElementById(customCalTarget === 'dari' ? 'filter-trx-tgl-dari' : 'filter-trx-tgl-sampai').value;
+      const selectedTargetEl = document.getElementById(getCustomCalendarTargetInputId(customCalTarget));
+      const selectedVal = selectedTargetEl ? selectedTargetEl.value : '';
 
       let cells = '';
       for (let i = 0; i < firstDay; i++) {
@@ -2813,7 +2843,15 @@
     }
 
     function pickCustomCalendarDate(dateStr) {
-      const targetInput = document.getElementById(customCalTarget === 'dari' ? 'filter-trx-tgl-dari' : 'filter-trx-tgl-sampai');
+      if (customCalTarget === 'trx') {
+        const trxDateEl = document.getElementById('trx-tanggal');
+        if (trxDateEl) trxDateEl.value = dateStr;
+        syncTrxTanggalLabel();
+        closeModal('modal-custom-calendar');
+        return;
+      }
+
+      const targetInput = document.getElementById(getCustomCalendarTargetInputId(customCalTarget));
       if (targetInput) targetInput.value = dateStr;
 
       const dariEl = document.getElementById('filter-trx-tgl-dari');
@@ -2837,7 +2875,11 @@
     }
 
     function clearCustomCalendarTarget() {
-      const targetInput = document.getElementById(customCalTarget === 'dari' ? 'filter-trx-tgl-dari' : 'filter-trx-tgl-sampai');
+      if (customCalTarget === 'trx') {
+        closeModal('modal-custom-calendar');
+        return;
+      }
+      const targetInput = document.getElementById(getCustomCalendarTargetInputId(customCalTarget));
       if (targetInput) targetInput.value = '';
       closeModal('modal-custom-calendar');
       onFilterTrxDateChange();
