@@ -527,31 +527,40 @@
                 </button>
               </div>
 
-              <!-- Ringkasan Kategori Anggota -->
-              <div class="grid grid-cols-3 gap-1.5">
+              <!-- Ringkasan Kategori Anggota + Tombol Level -->
+              <div class="grid grid-cols-4 gap-1 sm:gap-1.5">
                 <button type="button" onclick="setAnggotaFilterStatus('semua')" id="btn-ang-cat-semua"
-                  class="px-2.5 py-1.5 rounded-xl border text-left transition bg-slate-900 text-white border-slate-900 shadow-2xs">
+                  class="px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-slate-900 text-white border-slate-900 shadow-2xs min-w-0">
                   <div class="flex items-center justify-between gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wide opacity-80">Semua</span>
-                    <span id="ang-count-semua" class="text-xs font-extrabold">0</span>
+                    <span class="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-tight sm:tracking-wide opacity-80 truncate">Semua</span>
+                    <span id="ang-count-semua" class="text-[11px] sm:text-xs font-extrabold shrink-0">0</span>
                   </div>
                 </button>
                 <button type="button" onclick="setAnggotaFilterStatus('aktif')" id="btn-ang-cat-aktif"
-                  class="px-2.5 py-1.5 rounded-xl border text-left transition bg-emerald-50/80 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/70">
+                  class="px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-emerald-50/80 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/70 min-w-0">
                   <div class="flex items-center justify-between gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>Aktif
+                    <span class="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-tight sm:tracking-wide flex items-center gap-1 truncate">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span class="truncate">Aktif</span>
                     </span>
-                    <span id="ang-count-aktif" class="text-xs font-extrabold">0</span>
+                    <span id="ang-count-aktif" class="text-[11px] sm:text-xs font-extrabold shrink-0">0</span>
                   </div>
                 </button>
                 <button type="button" onclick="setAnggotaFilterStatus('nonaktif')" id="btn-ang-cat-nonaktif"
-                  class="px-2.5 py-1.5 rounded-xl border text-left transition bg-amber-50/90 text-amber-800 border-amber-200/90 hover:bg-amber-100/80">
+                  class="px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-amber-50/90 text-amber-800 border-amber-200/90 hover:bg-amber-100/80 min-w-0">
                   <div class="flex items-center justify-between gap-1">
-                    <span class="text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>Tdk Aktif
+                    <span class="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-tight sm:tracking-wide flex items-center gap-1 truncate">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span><span class="truncate">Tdk Aktif</span>
                     </span>
-                    <span id="ang-count-nonaktif" class="text-xs font-extrabold">0</span>
+                    <span id="ang-count-nonaktif" class="text-[11px] sm:text-xs font-extrabold shrink-0">0</span>
+                  </div>
+                </button>
+                <button type="button" onclick="toggleAnggotaLevelSort()" id="btn-ang-cat-level"
+                  class="px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-indigo-50/90 text-indigo-800 border-indigo-200/90 hover:bg-indigo-100/80 min-w-0" title="Urutkan peringkat berdasarkan saldo terbesar">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-tight sm:tracking-wide flex items-center gap-1 truncate">
+                      <i data-lucide="trophy" class="w-3 h-3 shrink-0"></i><span class="truncate">Level</span>
+                    </span>
+                    <span id="ang-level-indicator" class="text-[9px] font-extrabold opacity-75 shrink-0">OFF</span>
                   </div>
                 </button>
               </div>
@@ -1911,9 +1920,23 @@
     }
 
     let anggotaFilterStatus = 'semua';
+    let anggotaSortByLevel = false;
 
     function setAnggotaFilterStatus(status) {
       anggotaFilterStatus = status;
+      anggotaSortByLevel = false;
+      updateAnggotaFilterButtons();
+      renderAnggotaList();
+    }
+
+    function toggleAnggotaLevelSort() {
+      if (anggotaSortByLevel) {
+        anggotaSortByLevel = false;
+        anggotaFilterStatus = 'semua';
+      } else {
+        anggotaSortByLevel = true;
+        anggotaFilterStatus = 'semua';
+      }
       updateAnggotaFilterButtons();
       renderAnggotaList();
     }
@@ -1922,19 +1945,34 @@
       const btnSemua = document.getElementById('btn-ang-cat-semua');
       const btnAktif = document.getElementById('btn-ang-cat-aktif');
       const btnNonAktif = document.getElementById('btn-ang-cat-nonaktif');
+      const btnLevel = document.getElementById('btn-ang-cat-level');
+      const levelInd = document.getElementById('ang-level-indicator');
       if (!btnSemua || !btnAktif || !btnNonAktif) return;
 
-      btnSemua.className = anggotaFilterStatus === 'semua'
-        ? 'px-2.5 py-1.5 rounded-xl border text-left transition bg-slate-900 text-white border-slate-900 shadow-2xs'
-        : 'px-2.5 py-1.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+      const isSemuaActive = !anggotaSortByLevel && anggotaFilterStatus === 'semua';
+      const isAktifActive = !anggotaSortByLevel && anggotaFilterStatus === 'aktif';
+      const isNonAktifActive = !anggotaSortByLevel && anggotaFilterStatus === 'nonaktif';
 
-      btnAktif.className = anggotaFilterStatus === 'aktif'
-        ? 'px-2.5 py-1.5 rounded-xl border text-left transition bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-        : 'px-2.5 py-1.5 rounded-xl border text-left transition bg-emerald-50/80 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/70';
+      btnSemua.className = isSemuaActive
+        ? 'px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-slate-900 text-white border-slate-900 shadow-2xs min-w-0'
+        : 'px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50 min-w-0';
 
-      btnNonAktif.className = anggotaFilterStatus === 'nonaktif'
-        ? 'px-2.5 py-1.5 rounded-xl border text-left transition bg-amber-500 text-white border-amber-500 shadow-2xs'
-        : 'px-2.5 py-1.5 rounded-xl border text-left transition bg-amber-50/90 text-amber-800 border-amber-200/90 hover:bg-amber-100/80';
+      btnAktif.className = isAktifActive
+        ? 'px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-emerald-600 text-white border-emerald-600 shadow-2xs min-w-0'
+        : 'px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-emerald-50/80 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/70 min-w-0';
+
+      btnNonAktif.className = isNonAktifActive
+        ? 'px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-amber-500 text-white border-amber-500 shadow-2xs min-w-0'
+        : 'px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-amber-50/90 text-amber-800 border-amber-200/90 hover:bg-amber-100/80 min-w-0';
+
+      if (btnLevel) {
+        btnLevel.className = anggotaSortByLevel
+          ? 'px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-indigo-600 text-white border-indigo-600 shadow-2xs min-w-0'
+          : 'px-2 sm:px-2.5 py-1.5 rounded-xl border text-left transition bg-indigo-50/90 text-indigo-800 border-indigo-200/90 hover:bg-indigo-100/80 min-w-0';
+      }
+      if (levelInd) {
+        levelInd.innerText = anggotaSortByLevel ? 'ON' : 'OFF';
+      }
     }
 
     function onSearchAnggotaInput() {
@@ -1977,14 +2015,33 @@
       const keyword = (document.getElementById('search-anggota').value || '').toLowerCase();
       const container = document.getElementById('anggota-list-container');
 
+      // Hitung peringkat global berdasarkan saldo terbesar untuk mode Level
+      const globalRanked = [...allList].sort((a, b) => {
+        const diffSaldo = Number(b.saldo || 0) - Number(a.saldo || 0);
+        if (diffSaldo !== 0) return diffSaldo;
+        return String(a.nama || '').trim().localeCompare(String(b.nama || '').trim(), 'id', { sensitivity: 'base' });
+      });
+      const rankMap = {};
+      globalRanked.forEach((item, idx) => {
+        rankMap[item.id] = idx + 1;
+      });
+
       const filtered = allList
         .filter(a => {
           const saldoNum = Number(a.saldo || 0);
-          if (anggotaFilterStatus === 'aktif' && saldoNum <= 0) return false;
-          if (anggotaFilterStatus === 'nonaktif' && saldoNum > 0) return false;
+          if (!anggotaSortByLevel) {
+            if (anggotaFilterStatus === 'aktif' && saldoNum <= 0) return false;
+            if (anggotaFilterStatus === 'nonaktif' && saldoNum > 0) return false;
+          }
           return matchAnggotaQuery(a, keyword);
         })
-        .sort((a, b) => String(a.nama || '').trim().localeCompare(String(b.nama || '').trim(), 'id', { sensitivity: 'base' }));
+        .sort((a, b) => {
+          if (anggotaSortByLevel) {
+            const diffSaldo = Number(b.saldo || 0) - Number(a.saldo || 0);
+            if (diffSaldo !== 0) return diffSaldo;
+          }
+          return String(a.nama || '').trim().localeCompare(String(b.nama || '').trim(), 'id', { sensitivity: 'base' });
+        });
 
       if (filtered.length === 0) {
         container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Tidak ada anggota ditemukan.</div>`;
@@ -1993,6 +2050,16 @@
 
       container.innerHTML = filtered.map(ang => {
         const isAktif = Number(ang.saldo || 0) > 0;
+        const rankNum = rankMap[ang.id] || 0;
+        let rankBadgeHtml = '';
+        if (anggotaSortByLevel && rankNum > 0) {
+          let rankStyle = 'bg-indigo-100 text-indigo-800 border-indigo-200';
+          if (rankNum === 1) rankStyle = 'bg-amber-400 text-slate-950 border-amber-500 shadow-2xs';
+          else if (rankNum === 2) rankStyle = 'bg-slate-200 text-slate-800 border-slate-300';
+          else if (rankNum === 3) rankStyle = 'bg-orange-200 text-orange-900 border-orange-300';
+          rankBadgeHtml = `<span class="px-1.5 py-0.5 rounded-md border ${rankStyle} text-[10px] font-black tracking-wide shrink-0">#${rankNum}</span>`;
+        }
+
         const avatarClass = isAktif
           ? 'bg-emerald-100 text-emerald-700'
           : 'bg-amber-100 text-amber-700 ring-1 ring-amber-300/80';
@@ -2002,7 +2069,7 @@
         const saldoColorClass = isAktif
           ? 'text-emerald-600'
           : 'text-amber-600';
-        const safeNama = String(ang.nama || '').replace(/'/g, "\\'");
+        const safeNama = String(ang.nama || '').replace(/'/g, "\'");
 
         return `
           <div class="cv-auto p-3.5 sm:px-4 sm:py-3.5 ${rowBgClass} transition space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
@@ -2014,6 +2081,7 @@
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
+                    ${rankBadgeHtml}
                     <h4 class="font-bold text-slate-900 text-sm leading-snug break-words">${String(ang.nama || '').toUpperCase()}</h4>
                     ${!isAktif ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200/80 text-[9px] font-extrabold uppercase tracking-wide shrink-0">Tdk Aktif</span>` : ''}
                   </div>
@@ -2166,6 +2234,7 @@
 
     function resetAnggotaMenuState() {
       anggotaFilterStatus = 'semua';
+      anggotaSortByLevel = false;
       updateAnggotaFilterButtons();
       const searchEl = document.getElementById('search-anggota');
       const clearBtn = document.getElementById('btn-clear-search-anggota');
@@ -2524,7 +2593,7 @@
         htmlItems += '<div class="p-3.5 text-xs text-slate-400 text-center">Anggota tidak ditemukan</div>';
       } else {
         htmlItems += filtered.map(ang => `
-          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\\'")}')"
+          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\'")}')"
             class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 transition flex items-center justify-between gap-2 ${selectedId === ang.id ? 'bg-emerald-50/70' : ''}">
             <div class="min-w-0">
               <div class="text-sm font-bold text-slate-800 truncate">${String(ang.nama || '').toUpperCase()}</div>
