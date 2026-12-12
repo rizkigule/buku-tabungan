@@ -3799,6 +3799,18 @@
         }
       }
 
+      function tutupModalMusik() {
+        if (typeof closeModal === 'function') {
+          closeModal('modal-musik');
+        } else {
+          var m = document.getElementById('modal-musik');
+          if (m) {
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+          }
+        }
+      }
+
       function togglePutar() {
         if (tracks.length === 0) {
           muatDariSheet(true);
@@ -3808,6 +3820,7 @@
           audio.pause();
           isPlaying = false;
           renderMusik();
+          tutupModalMusik();
         } else {
           if (audio.src && !audio.ended) {
             var p = audio.play();
@@ -3815,15 +3828,19 @@
               p.then(function () {
                 isPlaying = true;
                 renderMusik();
+                tutupModalMusik();
               }).catch(function () {
                 putarLaguAktif();
+                tutupModalMusik();
               });
             } else {
               isPlaying = true;
               renderMusik();
+              tutupModalMusik();
             }
           } else {
             putarLaguAktif();
+            tutupModalMusik();
           }
         }
       }
