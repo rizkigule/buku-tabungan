@@ -877,7 +877,7 @@
       <div class="p-5 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="font-extrabold text-lg text-slate-900">Edit Data Anggota</h3>
-          <p class="text-[11px] text-slate-400 font-semibold mt-0.5">ID: <span id="edit-ang-id-label" class="text-slate-600 font-bold">-</span></p>
+          <p class="text-[11px] text-slate-400 font-semibold mt-0.5">ID Anggota: <span id="edit-ang-id-label" class="text-slate-600 font-bold">-</span> (tetap)</p>
         </div>
         <button onclick="closeModal('modal-edit-anggota')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -1912,9 +1912,10 @@
         else if (rank === 3) rankInlineStyle = 'background-color: #B45309; color: #FFFFFF; border-color: #92400E;';
 
         const saldoColor = saldoNum > 0 ? 'text-emerald-600' : 'text-amber-600';
+        const stripeBg = (idx % 2 === 0) ? 'bg-emerald-500/[0.08] hover:bg-emerald-500/[0.14]' : 'bg-white hover:bg-slate-50/80';
 
         return `
-          <div class="px-2.5 py-1 md:px-4 md:py-1.5 flex-1 min-h-0 flex items-center justify-between gap-2 hover:bg-slate-50/80 transition">
+          <div class="px-2.5 py-1 md:px-4 md:py-1.5 flex-1 min-h-0 flex items-center justify-between gap-2 ${stripeBg} transition">
             <div class="flex items-center gap-2 min-w-0 flex-1">
               <span style="${rankInlineStyle}" class="w-5 h-5 md:w-6 md:h-6 rounded-md border shadow-2xs font-black text-[10px] md:text-[11px] flex items-center justify-center shrink-0">#${rank}</span>
               <div class="min-w-0 flex-1 flex flex-col justify-center">
@@ -1933,12 +1934,13 @@
     let currentFilteredTrxList = [];
     let currentTrxRenderLimit = TRX_RENDER_BATCH;
 
-    function buildTransactionRowHtml(trx, isCompactHome, allowDelete) {
+    function buildTransactionRowHtml(trx, isCompactHome, allowDelete, rowIndex = 0) {
       const isMasuk = trx.jenis === 'Setor';
       const badgeColor = isMasuk ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
       const amountColor = isMasuk ? 'text-emerald-600' : 'text-rose-600';
       const sign = isMasuk ? '+' : '-';
       const rowPadClass = isCompactHome ? 'px-2.5 py-1 md:px-4 md:py-1.5 flex-1 min-h-0' : 'px-3 py-1.5 md:px-4 md:py-2 cv-auto';
+      const stripeBgClass = (rowIndex % 2 === 0) ? 'bg-emerald-500/[0.08] hover:bg-emerald-500/[0.14]' : 'bg-white hover:bg-slate-50/80';
       const iconBoxClass = isCompactHome ? 'w-5 h-5 md:w-6 md:h-6 rounded-md' : 'w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl';
       const iconSizeClass = isCompactHome ? 'w-3 h-3 md:w-3.5 md:h-3.5' : 'w-3.5 h-3.5 md:w-4 md:h-4';
       const nameSizeClass = isCompactHome ? 'text-[11px] sm:text-xs md:text-[13px] leading-none' : 'text-xs sm:text-[13px] md:text-sm leading-tight';
@@ -1951,7 +1953,7 @@
       const subRowMarginClass = isCompactHome ? 'mt-0.5' : 'mt-0.5';
 
       return `
-        <div class="${rowPadClass} flex items-center justify-between gap-2 hover:bg-slate-50/80 transition">
+        <div class="${rowPadClass} ${stripeBgClass} flex items-center justify-between gap-2 transition">
           <div class="flex items-center ${innerGapClass} min-w-0 flex-1">
             <div class="${iconBoxClass} ${badgeColor} flex items-center justify-center shrink-0">
               ${iconSvg}
@@ -1985,14 +1987,14 @@
       }
 
       if (isCompactHome) {
-        container.innerHTML = list.map(trx => buildTransactionRowHtml(trx, true, allowDelete)).join('');
+        container.innerHTML = list.map((trx, idx) => buildTransactionRowHtml(trx, true, allowDelete, idx)).join('');
         return;
       }
 
       currentFilteredTrxList = list;
       currentTrxRenderLimit = TRX_RENDER_BATCH;
       const slice = list.slice(0, currentTrxRenderLimit);
-      let html = slice.map(trx => buildTransactionRowHtml(trx, false, allowDelete)).join('');
+      let html = slice.map((trx, idx) => buildTransactionRowHtml(trx, false, allowDelete, idx)).join('');
       if (list.length > currentTrxRenderLimit) {
         const sisa = list.length - currentTrxRenderLimit;
         html += `
@@ -2012,10 +2014,11 @@
       const oldBtnWrap = document.getElementById('btn-load-more-trx-wrap');
       if (oldBtnWrap) oldBtnWrap.remove();
 
-      const nextSlice = currentFilteredTrxList.slice(currentTrxRenderLimit, currentTrxRenderLimit + TRX_RENDER_BATCH);
+      const startIdx = currentTrxRenderLimit;
+      const nextSlice = currentFilteredTrxList.slice(startIdx, startIdx + TRX_RENDER_BATCH);
       currentTrxRenderLimit += TRX_RENDER_BATCH;
 
-      let extraHtml = nextSlice.map(trx => buildTransactionRowHtml(trx, false, true)).join('');
+      let extraHtml = nextSlice.map((trx, idx) => buildTransactionRowHtml(trx, false, true, startIdx + idx)).join('');
       if (currentFilteredTrxList.length > currentTrxRenderLimit) {
         const sisa = currentFilteredTrxList.length - currentTrxRenderLimit;
         extraHtml += `
@@ -2178,7 +2181,7 @@
         return;
       }
 
-      container.innerHTML = filtered.map(ang => {
+      container.innerHTML = filtered.map((ang, idx) => {
         const isAktif = Number(ang.saldo || 0) > 0;
         const rankNum = rankMap[ang.id] || 0;
         let rankBadgeHtml = '';
@@ -2193,9 +2196,9 @@
         const avatarClass = isAktif
           ? 'bg-emerald-100 text-emerald-700'
           : 'bg-amber-100 text-amber-700 ring-1 ring-amber-300/80';
-        const rowBgClass = isAktif
-          ? 'hover:bg-slate-50/80'
-          : 'bg-amber-50/50 hover:bg-amber-50/85';
+        const rowBgClass = (idx % 2 === 0)
+          ? 'bg-emerald-500/[0.08] hover:bg-emerald-500/[0.14]'
+          : 'bg-white hover:bg-slate-50/80';
         const saldoColorClass = isAktif
           ? 'text-emerald-600'
           : 'text-amber-600';
@@ -3322,7 +3325,7 @@
     let currentAngRiwayatList = [];
     let currentAngRiwayatLimit = TRX_RENDER_BATCH;
 
-    function buildAnggotaTransactionRowHtml(trx) {
+    function buildAnggotaTransactionRowHtml(trx, rowIndex = 0) {
       const isMasuk = trx.jenis === 'Setor';
       const badgeColor = isMasuk
         ? 'bg-emerald-100 text-emerald-700'
@@ -3331,9 +3334,10 @@
       const sign = isMasuk ? '+' : '-';
       const labelJenis = isMasuk ? 'Setor' : 'Tarik';
       const catatanText = trx.catatan ? String(trx.catatan).trim() : '';
+      const stripeBgClass = (rowIndex % 2 === 0) ? 'bg-emerald-500/[0.08] hover:bg-emerald-500/[0.14]' : 'bg-white hover:bg-slate-50/80';
 
       return `
-        <div class="cv-auto px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+        <div class="cv-auto px-4 py-3 sm:px-5 sm:py-3.5 ${stripeBgClass} flex items-center justify-between gap-3 transition">
           <div class="flex items-center gap-3 min-w-0 flex-1">
             <span class="w-14 sm:w-16 py-1 rounded-lg text-center text-xs sm:text-sm font-extrabold ${badgeColor} shrink-0">${labelJenis}</span>
             <div class="min-w-0 flex-1 flex flex-col justify-center">
@@ -3357,7 +3361,7 @@
       currentAngRiwayatList = list;
       currentAngRiwayatLimit = TRX_RENDER_BATCH;
       const slice = list.slice(0, currentAngRiwayatLimit);
-      let html = slice.map(buildAnggotaTransactionRowHtml).join('');
+      let html = slice.map((trx, idx) => buildAnggotaTransactionRowHtml(trx, idx)).join('');
       if (list.length > currentAngRiwayatLimit) {
         const sisa = list.length - currentAngRiwayatLimit;
         html += `
@@ -3377,9 +3381,10 @@
       const oldBtn = document.getElementById('btn-load-more-ang-wrap');
       if (oldBtn) oldBtn.remove();
 
-      const nextSlice = currentAngRiwayatList.slice(currentAngRiwayatLimit, currentAngRiwayatLimit + TRX_RENDER_BATCH);
+      const startIdx = currentAngRiwayatLimit;
+      const nextSlice = currentAngRiwayatList.slice(startIdx, startIdx + TRX_RENDER_BATCH);
       currentAngRiwayatLimit += TRX_RENDER_BATCH;
-      let extraHtml = nextSlice.map(buildAnggotaTransactionRowHtml).join('');
+      let extraHtml = nextSlice.map((trx, idx) => buildAnggotaTransactionRowHtml(trx, startIdx + idx)).join('');
       if (currentAngRiwayatList.length > currentAngRiwayatLimit) {
         const sisa = currentAngRiwayatList.length - currentAngRiwayatLimit;
         extraHtml += `
