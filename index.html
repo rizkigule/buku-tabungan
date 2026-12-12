@@ -1571,30 +1571,17 @@
         updateOfflineBannerUI();
       }
 
-      if (isAppReopenedAfterWindowClose()) {
-        clearAppRuntimeCacheOnClose();
-        markAppWindowAlive();
-        currentRole = null;
-        currentUser = null;
-        adminDataCache = null;
-        document.getElementById('view-admin').classList.add('hidden');
-        document.getElementById('view-anggota').classList.add('hidden');
-        document.getElementById('view-login').classList.remove('hidden');
-        setMusikButtonsVisibility(false);
-      } else {
-        markAppWindowAlive();
-        try {
-          const savedSession = localStorage.getItem('tabungan_session');
-          if (savedSession) {
-            const sess = JSON.parse(savedSession);
-            if (sess.role === 'admin') {
-              enterAdminMode(sess.namaTabungan, { preserveCurrentView: true });
-            } else if (sess.role === 'anggota' && sess.user) {
-              enterAnggotaMode(sess.user, sess.namaTabungan, { preserveCurrentView: true });
-            }
+      try {
+        const savedSession = localStorage.getItem('tabungan_session');
+        if (savedSession) {
+          const sess = JSON.parse(savedSession);
+          if (sess.role === 'admin') {
+            enterAdminMode(sess.namaTabungan, { preserveCurrentView: true });
+          } else if (sess.role === 'anggota' && sess.user) {
+            enterAnggotaMode(sess.user, sess.namaTabungan, { preserveCurrentView: true });
           }
-        } catch (err) {}
-      }
+        }
+      } catch (err) {}
     });
 
     // Helper Format Rupiah & Tanggal
@@ -1736,40 +1723,7 @@
       });
     }
 
-    var APP_ACTIVE_SESSION_KEY = 'butab_app_window_alive_v1';
 
-    function markAppWindowAlive() {
-      try {
-        localStorage.setItem(APP_ACTIVE_SESSION_KEY, '1');
-      } catch (e) {}
-    }
-
-    function isAppReopenedAfterWindowClose() {
-      try {
-        return localStorage.getItem(APP_ACTIVE_SESSION_KEY) !== '1';
-      } catch (e) {
-        return true;
-      }
-    }
-
-    function clearAppRuntimeCacheOnClose() {
-      try { localStorage.removeItem(APP_ACTIVE_SESSION_KEY); } catch (e) {}
-      try { localStorage.removeItem('tabungan_session'); } catch (e) {}
-      try { localStorage.removeItem('butab_musik_cache_v1'); } catch (e) {}
-      try { localStorage.removeItem(STORAGE_KEY_ADMIN_CACHE); } catch (e) {}
-      try {
-        if (currentUser && currentUser.id) {
-          localStorage.removeItem(STORAGE_KEY_ANGGOTA_CACHE + '_' + currentUser.id);
-        }
-        for (var i = localStorage.length - 1; i >= 0; i--) {
-          var k = localStorage.key(i);
-          if (k && k.indexOf(STORAGE_KEY_ANGGOTA_CACHE + '_') === 0) {
-            localStorage.removeItem(k);
-          }
-        }
-      } catch (e) {}
-      try { sessionStorage.clear(); } catch (e) {}
-    }
 
     function logout() {
       if (window.MusikPlayer && typeof window.MusikPlayer.onLogout === 'function') {
@@ -1794,7 +1748,6 @@
     function enterAdminMode(namaTabungan, opts = {}) {
       const preserveView = Boolean(opts && opts.preserveCurrentView);
       currentRole = 'admin';
-      markAppWindowAlive();
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('view-anggota').classList.add('hidden');
       document.getElementById('view-admin').classList.remove('hidden');
@@ -1811,8 +1764,8 @@
       if (snap) {
         adminDataCache = snap;
         applyAdminCacheToUI();
-        if (!preserveView) loadAdminData(true);
-      } else if (!preserveView) {
+        loadAdminData(true);
+      } else {
         loadAdminData(false);
       }
     }
@@ -3346,7 +3299,6 @@
       const preserveView = Boolean(opts && opts.preserveCurrentView);
       currentRole = 'anggota';
       currentUser = user;
-      markAppWindowAlive();
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('view-admin').classList.add('hidden');
       document.getElementById('view-anggota').classList.remove('hidden');
@@ -3371,8 +3323,8 @@
       const snap = loadAnggotaDataSnapshot(user.id);
       if (snap) {
         applyAnggotaDataToUI(snap);
-        if (!preserveView) loadAnggotaData(true);
-      } else if (!preserveView) {
+        loadAnggotaData(true);
+      } else {
         loadAnggotaData(false);
       }
     }
@@ -4049,29 +4001,6 @@
         }
       });
 
-      // Saat jendela aplikasi benar-benar ditutup / dihapus dari daftar jendela layar: hentikan musik & hapus cache
-      function onWindowClosed() {
-        if (isPlaying) {
-          hentikanMusikTotal();
-        }
-        if (typeof clearAppRuntimeCacheOnClose === 'function') {
-          clearAppRuntimeCacheOnClose();
-        }
-      }
-
-      window.addEventListener('pagehide', function (e) {
-        if (isPlaying) {
-          hentikanMusikTotal();
-        }
-        if (!e || e.persisted === false) {
-          if (typeof clearAppRuntimeCacheOnClose === 'function') {
-            clearAppRuntimeCacheOnClose();
-          }
-        }
-      });
-
-      window.addEventListener('beforeunload', onWindowClosed);
-
       window.openMusikModal = function () {
         if (tracks.length === 0) {
           tracks = readCache();
@@ -4086,8 +4015,7 @@
       };
 
       window.MusikPlayer = {
-        onLogout: hentikanMusikTotal,
-        stopOnClose: onAppClosedOrHidden
+        onLogout: hentikanMusikTotal
       };
 
       audio.addEventListener('ended', function () {
@@ -4125,6 +4053,10 @@
           if (teks) teks.textContent = pct + '%';
         });
       }
+
+      tracks = readCache();
+      renderMusik();
+      muatDariSheet(false);
     })();
   </script>
 </body>
