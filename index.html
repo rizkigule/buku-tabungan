@@ -3715,11 +3715,95 @@
       audio.preload = 'none';
       audio.volume = volumeVal;
 
+      function getAppBrandName() {
+        try {
+          var h1 = document.getElementById('admin-mobile-title') || document.getElementById('ang-mobile-title') || document.getElementById('login-title');
+          if (h1 && h1.textContent && h1.textContent.trim()) {
+            return h1.textContent.trim();
+          }
+        } catch (e) {}
+        return 'BuTab Ule Cell';
+      }
+
+      function buildAppBadgeArtworkDataUrl(brandName) {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = 192;
+          canvas.height = 192;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return '';
+          var grad = ctx.createLinearGradient(0, 0, 192, 192);
+          grad.addColorStop(0, '#059669');
+          grad.addColorStop(1, '#0f766e');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(0, 0, 192, 192, 36);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 72px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('♪', 96, 76);
+
+          ctx.font = 'bold 20px sans-serif';
+          ctx.fillStyle = '#d1fae5';
+          var shortBrand = String(brandName || 'APP').slice(0, 14);
+          ctx.fillText(shortBrand, 96, 142);
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function updateMediaSessionState(playingFlag) {
+        if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+        var track = tracks[currentIdx] || null;
+        var brand = getAppBrandName();
+        try {
+          if (!track && !playingFlag) {
+            navigator.mediaSession.playbackState = 'none';
+            navigator.mediaSession.metadata = null;
+            return;
+          }
+          var artUrl = buildAppBadgeArtworkDataUrl(brand);
+          var metaConfig = {
+            title: track ? track.title : 'Pemutar Musik',
+            artist: track ? (track.artist + ' • ' + brand) : brand,
+            album: 'Aplikasi: ' + brand
+          };
+          if (artUrl) {
+            metaConfig.artwork = [{ src: artUrl, sizes: '192x192', type: 'image/png' }];
+          }
+          navigator.mediaSession.metadata = new MediaMetadata(metaConfig);
+          navigator.mediaSession.playbackState = playingFlag ? 'playing' : 'paused';
+        } catch (e) {}
+      }
+
       function clearMediaSession() {
         if (!('mediaSession' in navigator)) return;
         try {
           navigator.mediaSession.playbackState = 'none';
           navigator.mediaSession.metadata = null;
+        } catch (e) {}
+      }
+
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.setActionHandler('play', function () {
+            if (!isPlaying) togglePutar();
+            else updateMediaSessionState(true);
+          });
+          navigator.mediaSession.setActionHandler('pause', function () {
+            if (isPlaying) togglePutar();
+            else updateMediaSessionState(false);
+          });
+          navigator.mediaSession.setActionHandler('previoustrack', function () {
+            laguSebelumnya();
+          });
+          navigator.mediaSession.setActionHandler('nexttrack', function () {
+            laguBerikutnya();
+          });
         } catch (e) {}
       }
 
@@ -3762,7 +3846,8 @@
         if (playIcon) playIcon.textContent = sym;
         if (playLabel) playLabel.textContent = isPlaying ? 'Jeda' : 'Putar';
         if (judulEl) judulEl.textContent = track ? track.title : 'Belum ada lagu';
-        if (artisEl) artisEl.textContent = track ? track.artist : 'Isi link di sheet MUSIK';
+        if (artisEl) artisEl.textContent = track ? (track.artist + ' • ' + getAppBrandName()) : ('Isi link di sheet MUSIK • ' + getAppBrandName());
+        updateMediaSessionState(isPlaying);
 
         if (!listEl) return;
         if (tracks.length === 0) {
@@ -3957,10 +4042,10 @@
         renderMusik();
       }
 
-      // Saat pindah aplikasi / tab disembunyikan: hentikan musik saja, pertahankan sesi & cache
+      // Saat pindah aplikasi / tab disembunyikan: musik tetap boleh berjalan & tampilkan identitas aplikasi di notifikasi media
       document.addEventListener('visibilitychange', function () {
-        if (document.hidden && isPlaying) {
-          hentikanMusikTotal();
+        if (!document.hidden) {
+          updateMediaSessionState(isPlaying);
         }
       });
 
