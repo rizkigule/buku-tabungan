@@ -1967,7 +1967,7 @@
               <p class="font-bold ${nameSizeClass} text-slate-900 truncate">${String(trx.namaAnggota || '').toUpperCase()}</p>
               <div class="flex items-center gap-1 min-w-0 ${subRowMarginClass} leading-none">
                 <span class="${dateSizeClass} text-slate-500 shrink-0">${formatTanggalIndo(trx.tanggal)}</span>
-                ${trx.catatan ? `<span class="text-slate-300 text-[9px] shrink-0">•</span><span class="${noteSizeClass} text-slate-400 truncate">${trx.catatan}</span>` : ''}
+                ${trx.catatan ? `<span class="text-slate-300 text-[9px] shrink-0">•</span><span class="${noteSizeClass} text-slate-600 truncate">${trx.catatan}</span>` : ''}
               </div>
             </div>
           </div>
@@ -3347,7 +3347,7 @@
             <span class="w-14 sm:w-16 py-1 rounded-lg text-center text-xs sm:text-sm font-extrabold ${badgeColor} shrink-0">${labelJenis}</span>
             <div class="min-w-0 flex-1 flex flex-col justify-center">
               <span class="text-xs sm:text-sm font-semibold text-slate-600 leading-snug">${formatTanggalIndo(trx.tanggal)}</span>
-              ${catatanText ? `<span class="text-xs sm:text-sm text-slate-400 truncate mt-0.5 leading-snug" title="${catatanText.replace(/"/g, '&quot;')}">${catatanText}</span>` : ''}
+              ${catatanText ? `<span class="text-xs sm:text-sm text-slate-600 truncate mt-0.5 leading-snug" title="${catatanText.replace(/"/g, '&quot;')}">${catatanText}</span>` : ''}
             </div>
           </div>
           <span class="font-extrabold text-sm sm:text-base ${amountColor} shrink-0">${sign} ${formatRupiah(trx.jumlah)}</span>
