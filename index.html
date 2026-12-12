@@ -358,8 +358,8 @@
         </section>
 
         <!-- MENU 2: RIWAYAT -->
-        <section id="admin-sec-transaksi" class="hidden max-w-2xl mx-auto w-full flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col flex-1 min-h-0">
+        <section id="admin-sec-transaksi" class="hidden max-w-2xl mx-auto w-full flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain">
+          <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col max-h-full w-full">
             <!-- Header Atas Ringkas -->
             <div class="p-2.5 sm:p-3 border-b border-slate-100 space-y-1.5 bg-slate-50/40 shrink-0">
               <div class="flex items-center justify-between gap-2">
@@ -437,7 +437,7 @@
             </div>
 
             <!-- Daftar Riwayat Transaksi -->
-            <div id="trx-menu-all-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 min-h-0 overscroll-contain">
+            <div id="trx-menu-all-list" class="divide-y divide-slate-100 overflow-y-auto min-h-0 overscroll-contain">
               <!-- Diisi via JS -->
             </div>
           </div>
@@ -751,12 +751,12 @@
           </div>
 
           <!-- Riwayat Transaksi Anggota -->
-          <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col flex-1 min-h-0">
+          <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col max-h-full w-full">
             <div class="px-3.5 py-2 md:p-4 border-b border-slate-100 flex items-center gap-2 shrink-0 bg-white">
               <i data-lucide="history" class="w-4 h-4 md:w-5 md:h-5 text-emerald-600"></i>
               <h3 class="font-bold text-sm md:text-base text-slate-900">Riwayat Transaksi Anda</h3>
             </div>
-            <div id="ang-riwayat-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 overscroll-contain">
+            <div id="ang-riwayat-list" class="divide-y divide-slate-100 overflow-y-auto min-h-0 overscroll-contain">
               <!-- Diisi via JS -->
             </div>
           </div>
