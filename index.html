@@ -3,367 +3,347 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Home - BuTab Ule Cell</title>
+  <title>BuTab Ule Cell</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- HALAMAN HOME (Tampilan awal langsung terbuka normal) -->
-  <div id="page-home" class="max-w-xl mx-auto p-4 space-y-4">
-    <!-- Header Home: tombol Musik diletakkan di kanan dalam flex normal tanpa overlay -->
-    <header class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-xs">
-      <div class="min-w-0 flex-1">
-        <h1 class="font-extrabold text-sm text-slate-900 truncate">Beranda</h1>
-        <p class="text-[11px] text-slate-500 truncate">Ringkasan akun & menu utama</p>
+  <!-- HALAMAN HOME -->
+  <div id="home-page" class="max-w-xl mx-auto p-4 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="font-extrabold text-sm text-slate-900 truncate">BuTab Ule Cell</div>
+        <div class="text-[11px] text-slate-500 truncate">Halaman Awal</div>
       </div>
 
-      <button type="button" id="btn-open-music" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold transition shrink-0">
-        <span id="icon-music-trigger">▶</span>
-        <span id="label-music-trigger">Musik</span>
+      <!-- Tombol Musik di sebelah kanan halaman Home -->
+      <button type="button" id="btn-musik-home" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0">
+        <span id="musik-home-icon">▶</span>
+        <span id="musik-home-label">Musik</span>
       </button>
-    </header>
+    </div>
 
-    <!-- Konten Home lainnya -->
-    <section class="bg-white border border-slate-200/80 rounded-2xl p-4">
-      <p class="text-xs text-slate-500">Konten utama halaman Home...</p>
-    </section>
+    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+      <div class="text-xs text-slate-600">Konten utama halaman awal.</div>
+    </div>
   </div>
 
-  <!-- MODAL MINI MUSIC PLAYER (Awalnya tertutup penuh: hidden + inert) -->
-  <div id="modal-music-player" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/50 p-4" aria-hidden="true">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col max-h-[85vh]">
-
-      <!-- Header Modal -->
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="font-extrabold text-sm text-slate-900">Pemutar Musik</h3>
-          <p class="text-[11px] text-slate-500">Pilih lagu lalu tekan Putar</p>
-        </div>
-        <button type="button" id="btn-close-music" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+  <!-- MODAL MUSIK (Tertutup sampai tombol Musik diklik) -->
+  <div id="modal-musik" style="display: none;" class="fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div class="font-extrabold text-sm text-slate-900">Musik</div>
+        <button type="button" id="btn-tutup-musik" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
           Tutup
         </button>
       </div>
 
-      <!-- Isi Modal -->
-      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
-        <!-- Kartu Lagu Aktif -->
-        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <span id="music-now-badge" class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase">Siap Diputar</span>
-              <h4 id="music-current-title" class="font-extrabold text-sm text-slate-900 truncate mt-1">Belum ada lagu</h4>
-              <p id="music-current-artist" class="text-xs text-slate-500 truncate">Daftar dari Sheet MUSIK</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="btn-prev-music" class="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition" title="Sebelumnya">
-                ⏮
-              </button>
-              <button type="button" id="btn-toggle-music" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs shadow-sm transition flex items-center gap-1.5">
-                <span id="icon-music-modal-play">▶</span>
-                <span id="label-music-modal-play">Putar</span>
-              </button>
-              <button type="button" id="btn-next-music" class="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition" title="Berikutnya">
-                ⏭
-              </button>
-            </div>
+      <div class="p-4 space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="musik-judul-aktif" class="font-extrabold text-xs text-slate-900 truncate">Belum ada lagu</div>
+            <div id="musik-artis-aktif" class="text-[11px] text-slate-500 truncate">Isi link di sheet MUSIK</div>
           </div>
-
-          <!-- Volume & Loop -->
-          <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200/70">
-            <div class="flex items-center gap-2 flex-1">
-              <span class="text-xs text-slate-500">🔊</span>
-              <input type="range" id="music-volume-slider" min="0" max="100" value="65" class="w-full accent-emerald-600 cursor-pointer">
-              <span id="music-volume-label" class="text-[11px] font-bold text-slate-600 w-9 text-right">65%</span>
-            </div>
-            <button type="button" id="btn-music-loop" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-bold transition shrink-0">
-              Loop: ON
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-prev-musik" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold">⏮</button>
+            <button type="button" id="btn-play-musik" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">
+              <span id="musik-play-icon">▶</span>
+              <span id="musik-play-label">Putar</span>
             </button>
+            <button type="button" id="btn-next-musik" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold">⏭</button>
           </div>
         </div>
 
-        <!-- Daftar Lagu dari Sheet -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold uppercase text-slate-500">Daftar Lagu</span>
-            <button type="button" id="btn-reload-music" class="text-[11px] font-bold text-emerald-700 hover:underline">
-              Muat Ulang
-            </button>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1">
+            <span class="text-xs">🔊</span>
+            <input type="range" id="musik-volume" min="0" max="100" value="65" class="w-full accent-emerald-600">
+            <span id="musik-volume-teks" class="text-[11px] font-bold text-slate-600 w-9 text-right">65%</span>
           </div>
-          <div id="music-playlist-container" class="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden bg-white">
-            <div class="p-4 text-center text-xs text-slate-400">Belum ada lagu aktif. Buat tab <b>MUSIK</b> di Google Sheets jika ingin menambahkan.</div>
+          <button type="button" id="btn-loop-musik" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0">
+            Loop: ON
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-extrabold uppercase text-slate-500">Daftar Lagu</span>
+            <button type="button" id="btn-muat-musik" class="text-[11px] font-bold text-emerald-700">Muat Ulang</button>
+          </div>
+          <div id="musik-daftar-lagu" class="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white max-h-48 overflow-y-auto">
+            <div class="p-3 text-center text-xs text-slate-400">Belum ada lagu.</div>
           </div>
         </div>
       </div>
-
     </div>
   </div>
 
   <script>
     (function () {
-      const MUSIC_GAS_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOY_KAMU/exec';
-      const STORAGE_KEY_SHEET_MUSIC = 'butab_sheet_music_cache_v1';
+      var MUSIC_GAS_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOY_KAMU/exec';
+      var CACHE_KEY = 'butab_musik_cache_v1';
 
-      let musicTracks = [];
-      let currentTrackIdx = 0;
-      let isMusicPlaying = false;
-      let isMusicLoop = true;
-      let musicVolume = 0.65;
-      let hasFetchedMusicOnce = false;
+      var tracks = [];
+      var currentIdx = 0;
+      var isPlaying = false;
+      var isLoop = true;
+      var volumeVal = 0.65;
+      var audio = new Audio();
+      audio.preload = 'none';
 
-      const htmlAudioPlayer = new Audio();
-      htmlAudioPlayer.preload = 'none';
-
-      function loadCachedSheetMusic() {
+      function readCache() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY_SHEET_MUSIC);
+          var raw = localStorage.getItem(CACHE_KEY);
           if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (err) {
+          var data = JSON.parse(raw);
+          return Array.isArray(data) ? data : [];
+        } catch (e) {
           return [];
         }
       }
 
-      function fetchSheetMusicTracks(showAlert) {
-        if (!MUSIC_GAS_URL || MUSIC_GAS_URL.indexOf('GANTI_DENGAN_ID_DEPLOY_KAMU') !== -1) {
-          updateMusicUI();
-          if (showAlert) alert('URL Apps Script belum diisi.');
+      function saveCache(list) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function renderMusik() {
+        var track = tracks[currentIdx] || null;
+        var sym = isPlaying ? '❚❚' : '▶';
+
+        var homeIcon = document.getElementById('musik-home-icon');
+        var homeLabel = document.getElementById('musik-home-label');
+        var playIcon = document.getElementById('musik-play-icon');
+        var playLabel = document.getElementById('musik-play-label');
+        var judulEl = document.getElementById('musik-judul-aktif');
+        var artisEl = document.getElementById('musik-artis-aktif');
+        var listEl = document.getElementById('musik-daftar-lagu');
+
+        if (homeIcon) homeIcon.textContent = sym;
+        if (homeLabel) homeLabel.textContent = (isPlaying && track) ? track.title : 'Musik';
+        if (playIcon) playIcon.textContent = sym;
+        if (playLabel) playLabel.textContent = isPlaying ? 'Jeda' : 'Putar';
+        if (judulEl) judulEl.textContent = track ? track.title : 'Belum ada lagu';
+        if (artisEl) artisEl.textContent = track ? track.artist : 'Isi link di sheet MUSIK';
+
+        if (!listEl) return;
+        if (tracks.length === 0) {
+          listEl.innerHTML = '<div class="p-3 text-center text-xs text-slate-400">Belum ada lagu aktif di sheet MUSIK.</div>';
           return;
         }
 
-        if (musicTracks.length === 0) {
-          musicTracks = loadCachedSheetMusic();
-          updateMusicUI();
+        var html = '';
+        for (var i = 0; i < tracks.length; i++) {
+          var t = tracks[i];
+          var aktif = (i === currentIdx);
+          var status = (aktif && isPlaying) ? '♪ Main' : (aktif ? 'Dipilih' : '▶');
+          html += '<button type="button" data-idx="' + i + '" class="musik-item w-full px-3 py-2 text-left flex items-center justify-between gap-2 ' + (aktif ? 'bg-emerald-50' : 'hover:bg-slate-50') + '">' +
+            '<span class="min-w-0">' +
+              '<span class="block text-xs font-extrabold truncate ' + (aktif ? 'text-emerald-700' : 'text-slate-800') + '">' + t.title + '</span>' +
+              '<span class="block text-[10px] text-slate-400 truncate">' + t.artist + '</span>' +
+            '</span>' +
+            '<span class="text-[11px] font-extrabold shrink-0 ' + (aktif ? 'text-emerald-600' : 'text-slate-400') + '">' + status + '</span>' +
+          '</button>';
+        }
+        listEl.innerHTML = html;
+
+        var items = listEl.querySelectorAll('.musik-item');
+        for (var j = 0; j < items.length; j++) {
+          items[j].addEventListener('click', function () {
+            var idx = parseInt(this.getAttribute('data-idx'), 10);
+            if (!isNaN(idx)) pilihLagu(idx);
+          });
+        }
+      }
+
+      function muatDariSheet(tampilkanPesan) {
+        if (!MUSIC_GAS_URL || MUSIC_GAS_URL.indexOf('GANTI_DENGAN_ID_DEPLOY_KAMU') !== -1) {
+          renderMusik();
+          if (tampilkanPesan) alert('URL Apps Script belum diisi.');
+          return;
+        }
+
+        if (tracks.length === 0) {
+          tracks = readCache();
+          renderMusik();
         }
 
         fetch(MUSIC_GAS_URL + '?action=getMusicPlaylist')
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            hasFetchedMusicOnce = true;
-            const list = (data && Array.isArray(data.tracks)) ? data.tracks : [];
-            const activeId = musicTracks[currentTrackIdx] ? musicTracks[currentTrackIdx].id : null;
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            var rawList = (res && Array.isArray(res.tracks)) ? res.tracks : [];
+            var aktifId = tracks[currentIdx] ? tracks[currentIdx].id : null;
+            var bersih = [];
 
-            musicTracks = list.map(function (item, i) {
-              return {
-                id: item.id || ('sheet-' + i),
-                title: String(item.title || ('Lagu ' + (i + 1))).trim(),
-                artist: String(item.artist || 'Playlist').trim(),
-                src: String(item.url || '').trim()
-              };
-            }).filter(function (t) { return Boolean(t.src); });
-
-            try {
-              localStorage.setItem(STORAGE_KEY_SHEET_MUSIC, JSON.stringify(musicTracks));
-            } catch (err) {}
-
-            if (activeId) {
-              const idx = musicTracks.findIndex(function (t) { return t.id === activeId; });
-              currentTrackIdx = idx >= 0 ? idx : 0;
-            } else {
-              currentTrackIdx = 0;
+            for (var i = 0; i < rawList.length; i++) {
+              var item = rawList[i] || {};
+              var link = String(item.url || '').trim();
+              if (link) {
+                bersih.push({
+                  id: item.id || ('lagu-' + i),
+                  title: String(item.title || ('Lagu ' + (i + 1))).trim(),
+                  artist: String(item.artist || 'Playlist').trim(),
+                  src: link
+                });
+              }
             }
 
-            updateMusicUI();
-            if (showAlert) alert('Daftar lagu diperbarui.');
+            tracks = bersih;
+            saveCache(tracks);
+
+            if (aktifId) {
+              var ketemu = -1;
+              for (var k = 0; k < tracks.length; k++) {
+                if (tracks[k].id === aktifId) {
+                  ketemu = k;
+                  break;
+                }
+              }
+              currentIdx = ketemu >= 0 ? ketemu : 0;
+            } else {
+              currentIdx = 0;
+            }
+
+            renderMusik();
+            if (tampilkanPesan) alert('Daftar lagu diperbarui.');
           })
           .catch(function () {
-            hasFetchedMusicOnce = true;
-            updateMusicUI();
-            if (showAlert) alert('Belum dapat memuat daftar lagu dari Sheet.');
+            renderMusik();
+            if (tampilkanPesan) alert('Gagal memuat daftar lagu dari Sheet.');
           });
       }
 
-      function startCurrentMusicTrack() {
-        const track = musicTracks[currentTrackIdx];
+      function putarLaguAktif() {
+        var track = tracks[currentIdx];
         if (!track || !track.src) {
           alert('Belum ada lagu aktif di sheet MUSIK.');
           return;
         }
+        audio.pause();
+        audio.src = track.src;
+        audio.volume = volumeVal;
+        audio.loop = isLoop;
 
-        htmlAudioPlayer.pause();
-        htmlAudioPlayer.src = track.src;
-        htmlAudioPlayer.volume = musicVolume;
-        htmlAudioPlayer.loop = isMusicLoop;
-
-        htmlAudioPlayer.play()
-          .then(function () {
-            isMusicPlaying = true;
-            updateMusicUI();
-          })
-          .catch(function () {
-            isMusicPlaying = false;
-            updateMusicUI();
-            alert('Audio tidak dapat diputar.');
+        var janji = audio.play();
+        if (janji && janji.then) {
+          janji.then(function () {
+            isPlaying = true;
+            renderMusik();
+          }).catch(function () {
+            isPlaying = false;
+            renderMusik();
+            alert('Lagu tidak bisa diputar.');
           });
+        } else {
+          isPlaying = true;
+          renderMusik();
+        }
       }
 
-      htmlAudioPlayer.addEventListener('ended', function () {
-        if (!isMusicLoop && isMusicPlaying && musicTracks.length > 0) {
-          nextMusicTrack();
+      function togglePutar() {
+        if (tracks.length === 0) {
+          muatDariSheet(true);
+          return;
+        }
+        if (isPlaying) {
+          audio.pause();
+          isPlaying = false;
+          renderMusik();
+        } else {
+          if (audio.src && !audio.ended) {
+            var p = audio.play();
+            if (p && p.then) {
+              p.then(function () {
+                isPlaying = true;
+                renderMusik();
+              }).catch(function () {
+                putarLaguAktif();
+              });
+            } else {
+              isPlaying = true;
+              renderMusik();
+            }
+          } else {
+            putarLaguAktif();
+          }
+        }
+      }
+
+      function pilihLagu(idx) {
+        if (idx < 0 || idx >= tracks.length) return;
+        currentIdx = idx;
+        putarLaguAktif();
+      }
+
+      function laguSebelumnya() {
+        if (tracks.length === 0) return;
+        currentIdx = (currentIdx - 1 + tracks.length) % tracks.length;
+        if (isPlaying) putarLaguAktif();
+        else renderMusik();
+      }
+
+      function laguBerikutnya() {
+        if (tracks.length === 0) return;
+        currentIdx = (currentIdx + 1) % tracks.length;
+        if (isPlaying) putarLaguAktif();
+        else renderMusik();
+      }
+
+      function bukaModal() {
+        var m = document.getElementById('modal-musik');
+        if (m) m.style.display = 'flex';
+        renderMusik();
+        if (tracks.length === 0) {
+          tracks = readCache();
+          renderMusik();
+        }
+      }
+
+      function tutupModal() {
+        var m = document.getElementById('modal-musik');
+        if (m) m.style.display = 'none';
+      }
+
+      audio.addEventListener('ended', function () {
+        if (!isLoop && isPlaying && tracks.length > 0) {
+          laguBerikutnya();
         }
       });
 
-      function toggleMiniMusicPlay() {
-        if (musicTracks.length === 0) {
-          fetchSheetMusicTracks(true);
-          return;
-        }
-        if (isMusicPlaying) {
-          htmlAudioPlayer.pause();
-          isMusicPlaying = false;
-          updateMusicUI();
-        } else {
-          if (htmlAudioPlayer.src && !htmlAudioPlayer.ended) {
-            htmlAudioPlayer.play().then(function () {
-              isMusicPlaying = true;
-              updateMusicUI();
-            }).catch(function () {
-              startCurrentMusicTrack();
-            });
-          } else {
-            startCurrentMusicTrack();
-          }
-        }
+      var btnBuka = document.getElementById('btn-musik-home');
+      var btnTutup = document.getElementById('btn-tutup-musik');
+      var btnPrev = document.getElementById('btn-prev-musik');
+      var btnPlay = document.getElementById('btn-play-musik');
+      var btnNext = document.getElementById('btn-next-musik');
+      var btnLoop = document.getElementById('btn-loop-musik');
+      var btnMuat = document.getElementById('btn-muat-musik');
+      var volInput = document.getElementById('musik-volume');
+
+      if (btnBuka) btnBuka.addEventListener('click', bukaModal);
+      if (btnTutup) btnTutup.addEventListener('click', tutupModal);
+      if (btnPrev) btnPrev.addEventListener('click', laguSebelumnya);
+      if (btnPlay) btnPlay.addEventListener('click', togglePutar);
+      if (btnNext) btnNext.addEventListener('click', laguBerikutnya);
+      if (btnMuat) btnMuat.addEventListener('click', function () { muatDariSheet(true); });
+
+      if (btnLoop) {
+        btnLoop.addEventListener('click', function () {
+          isLoop = !isLoop;
+          audio.loop = isLoop;
+          btnLoop.textContent = isLoop ? 'Loop: ON' : 'Loop: OFF';
+        });
       }
 
-      function selectMusicTrack(idx) {
-        if (idx < 0 || idx >= musicTracks.length) return;
-        currentTrackIdx = idx;
-        startCurrentMusicTrack();
+      if (volInput) {
+        volInput.addEventListener('input', function () {
+          var pct = Math.max(0, Math.min(100, parseInt(this.value, 10) || 0));
+          volumeVal = pct / 100;
+          audio.volume = volumeVal;
+          var teks = document.getElementById('musik-volume-teks');
+          if (teks) teks.textContent = pct + '%';
+        });
       }
-
-      function prevMusicTrack() {
-        if (musicTracks.length === 0) return;
-        currentTrackIdx = (currentTrackIdx - 1 + musicTracks.length) % musicTracks.length;
-        if (isMusicPlaying) startCurrentMusicTrack();
-        else updateMusicUI();
-      }
-
-      function nextMusicTrack() {
-        if (musicTracks.length === 0) return;
-        currentTrackIdx = (currentTrackIdx + 1) % musicTracks.length;
-        if (isMusicPlaying) startCurrentMusicTrack();
-        else updateMusicUI();
-      }
-
-      function setMusicVolume(val) {
-        const pct = Math.max(0, Math.min(100, Number(val) || 0));
-        musicVolume = pct / 100;
-        htmlAudioPlayer.volume = musicVolume;
-        const lbl = document.getElementById('music-volume-label');
-        if (lbl) lbl.innerText = pct + '%';
-      }
-
-      function toggleMusicLoop() {
-        isMusicLoop = !isMusicLoop;
-        htmlAudioPlayer.loop = isMusicLoop;
-        const btn = document.getElementById('btn-music-loop');
-        if (btn) {
-          btn.innerText = isMusicLoop ? 'Loop: ON' : 'Loop: OFF';
-          btn.className = isMusicLoop
-            ? 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-bold transition shrink-0'
-            : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 text-[11px] font-bold transition shrink-0';
-        }
-      }
-
-      function openMusicDrawer() {
-        const modal = document.getElementById('modal-music-player');
-        if (!modal) return;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        modal.setAttribute('aria-hidden', 'false');
-        updateMusicUI();
-        if (!hasFetchedMusicOnce || musicTracks.length === 0) {
-          fetchSheetMusicTracks(false);
-        }
-      }
-
-      function closeMusicDrawer() {
-        const modal = document.getElementById('modal-music-player');
-        if (!modal) return;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        modal.setAttribute('aria-hidden', 'true');
-      }
-
-      function updateMusicUI() {
-        const track = musicTracks[currentTrackIdx] || null;
-        const sym = isMusicPlaying ? '❚❚' : '▶';
-
-        const iconTrigger = document.getElementById('icon-music-trigger');
-        const labelTrigger = document.getElementById('label-music-trigger');
-        const iconModal = document.getElementById('icon-music-modal-play');
-        const labelModal = document.getElementById('label-music-modal-play');
-        const titleEl = document.getElementById('music-current-title');
-        const artistEl = document.getElementById('music-current-artist');
-        const badgeEl = document.getElementById('music-now-badge');
-        const listEl = document.getElementById('music-playlist-container');
-
-        if (iconTrigger) iconTrigger.innerText = sym;
-        if (labelTrigger) labelTrigger.innerText = isMusicPlaying && track ? track.title : 'Musik';
-        if (iconModal) iconModal.innerText = sym;
-        if (labelModal) labelModal.innerText = isMusicPlaying ? 'Jeda' : 'Putar';
-
-        if (titleEl) titleEl.innerText = track ? track.title : 'Belum ada lagu';
-        if (artistEl) artistEl.innerText = track ? track.artist : 'Sheet MUSIK belum ada / kosong';
-
-        if (badgeEl) {
-          badgeEl.innerText = isMusicPlaying ? 'Sedang Diputar' : 'Siap Diputar';
-          badgeEl.className = isMusicPlaying
-            ? 'inline-block px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase'
-            : 'inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase';
-        }
-
-        if (listEl) {
-          if (musicTracks.length === 0) {
-            listEl.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">Belum ada lagu aktif. Buat tab <b>MUSIK</b> di Google Sheets jika ingin menambahkan.</div>';
-            return;
-          }
-
-          listEl.innerHTML = musicTracks.map(function (t, i) {
-            const active = i === currentTrackIdx;
-            const statusLabel = active && isMusicPlaying ? '♪ Main' : (active ? 'Dipilih' : '▶');
-            return (
-              '<button type="button" data-track-idx="' + i + '" class="music-track-item w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition ' +
-              (active ? 'bg-emerald-50/90' : 'hover:bg-slate-50') + '">' +
-                '<div class="min-w-0">' +
-                  '<div class="text-xs font-extrabold ' + (active ? 'text-emerald-700' : 'text-slate-800') + ' truncate">' + t.title + '</div>' +
-                  '<div class="text-[10px] text-slate-400 truncate">' + t.artist + '</div>' +
-                '</div>' +
-                '<span class="text-[11px] font-extrabold shrink-0 ' + (active ? 'text-emerald-600' : 'text-slate-400') + '">' + statusLabel + '</span>' +
-              '</button>'
-            );
-          }).join('');
-
-          listEl.querySelectorAll('.music-track-item').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              const idx = Number(btn.getAttribute('data-track-idx'));
-              selectMusicTrack(idx);
-            });
-          });
-        }
-      }
-
-      const btnOpen = document.getElementById('btn-open-music');
-      const btnClose = document.getElementById('btn-close-music');
-      const btnPrev = document.getElementById('btn-prev-music');
-      const btnToggle = document.getElementById('btn-toggle-music');
-      const btnNext = document.getElementById('btn-next-music');
-      const btnLoop = document.getElementById('btn-music-loop');
-      const btnReload = document.getElementById('btn-reload-music');
-      const volSlider = document.getElementById('music-volume-slider');
-
-      if (btnOpen) btnOpen.addEventListener('click', openMusicDrawer);
-      if (btnClose) btnClose.addEventListener('click', closeMusicDrawer);
-      if (btnPrev) btnPrev.addEventListener('click', prevMusicTrack);
-      if (btnToggle) btnToggle.addEventListener('click', toggleMiniMusicPlay);
-      if (btnNext) btnNext.addEventListener('click', nextMusicTrack);
-      if (btnLoop) btnLoop.addEventListener('click', toggleMusicLoop);
-      if (btnReload) btnReload.addEventListener('click', function () { fetchSheetMusicTracks(true); });
-      if (volSlider) volSlider.addEventListener('input', function () { setMusicVolume(this.value); });
-
-      window.openMusicDrawer = openMusicDrawer;
-      window.closeMusicDrawer = closeMusicDrawer;
     })();
   </script>
 </body>
