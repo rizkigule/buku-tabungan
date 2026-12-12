@@ -1565,6 +1565,7 @@
       const cachedAdm = loadAdminDataSnapshot();
       const initialTitle = (cachedAdm && cachedAdm.namaTabungan) ? cachedAdm.namaTabungan : DEFAULT_NAMA_TABUNGAN;
       document.getElementById('login-title').innerText = initialTitle;
+      setMusikButtonsVisibility(false);
       if (!navigator.onLine) {
         isOfflineMode = true;
         updateOfflineBannerUI();
@@ -1716,7 +1717,17 @@
       });
     }
 
+    function setMusikButtonsVisibility(visible) {
+      document.querySelectorAll('.btn-musik-trigger').forEach(function (btn) {
+        btn.classList.toggle('hidden', !visible);
+      });
+    }
+
     function logout() {
+      if (window.MusikPlayer && typeof window.MusikPlayer.onLogout === 'function') {
+        window.MusikPlayer.onLogout();
+      }
+      setMusikButtonsVisibility(false);
       try { localStorage.removeItem('tabungan_session'); } catch (e) {}
       currentRole = null;
       currentUser = null;
@@ -1737,6 +1748,7 @@
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('view-anggota').classList.add('hidden');
       document.getElementById('view-admin').classList.remove('hidden');
+      setMusikButtonsVisibility(true);
       
       updateAdminTitles(namaTabungan);
       syncDynamicScreenHeight();
@@ -3284,6 +3296,7 @@
       document.getElementById('view-login').classList.add('hidden');
       document.getElementById('view-admin').classList.add('hidden');
       document.getElementById('view-anggota').classList.remove('hidden');
+      setMusikButtonsVisibility(true);
 
       document.getElementById('ang-sidebar-title').innerText = namaTabungan;
       document.getElementById('ang-mobile-title').innerText = namaTabungan;
@@ -3612,8 +3625,8 @@
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-1">
             <span class="text-xs">🔊</span>
-            <input type="range" id="musik-volume" min="0" max="100" value="65" class="w-full accent-emerald-600">
-            <span id="musik-volume-teks" class="text-[11px] font-bold text-slate-600 w-9 text-right">65%</span>
+            <input type="range" id="musik-volume" min="0" max="100" value="100" class="w-full accent-emerald-600">
+            <span id="musik-volume-teks" class="text-[11px] font-bold text-slate-600 w-9 text-right">100%</span>
           </div>
           <button type="button" id="btn-loop-musik" class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0 transition">
             Loop: ON
@@ -3633,6 +3646,24 @@
     </div>
   </div>
 
+  <!-- Banner Notifikasi Musik Berjalan di Latar Belakang -->
+  <div id="musik-bg-notif-banner" class="hidden fixed top-3 inset-x-3 md:inset-x-auto md:right-5 md:w-[410px] z-[80] transition-all duration-300">
+    <div class="bg-slate-900/95 backdrop-blur-md text-white border border-emerald-500/40 rounded-2xl shadow-2xl p-3 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0 font-black text-sm">♪</div>
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 leading-tight">Sedang memutar musik di latar belakang</div>
+          <div id="musik-bg-notif-detail" class="text-xs font-bold text-white truncate mt-0.5">-</div>
+          <div id="musik-bg-notif-meta" class="text-[10px] text-slate-300 truncate">Volume 100% • Loop ON</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" id="btn-bg-notif-toggle" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition">Jeda</button>
+        <button type="button" id="btn-bg-notif-open" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition" title="Buka Pemutar Musik">♪</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       var CACHE_KEY = 'butab_musik_cache_v1';
@@ -3640,10 +3671,89 @@
       var currentIdx = 0;
       var isPlaying = false;
       var isLoop = true;
-      var volumeVal = 0.65;
+      var volumeVal = 1.0;
       var hasFetchedSheet = false;
+      var inBackgroundView = false;
       var audio = new Audio();
       audio.preload = 'none';
+      audio.volume = volumeVal;
+
+      function getAppTitle() {
+        if (adminDataCache && adminDataCache.namaTabungan) return adminDataCache.namaTabungan;
+        try {
+          var s = JSON.parse(localStorage.getItem('tabungan_session') || '{}');
+          if (s && s.namaTabungan) return s.namaTabungan;
+        } catch (e) {}
+        return DEFAULT_NAMA_TABUNGAN;
+      }
+
+      function syncMediaSession(track) {
+        if (!('mediaSession' in navigator)) return;
+        try {
+          if (!isPlaying || !track) {
+            navigator.mediaSession.playbackState = 'none';
+            return;
+          }
+          var volPct = Math.round(volumeVal * 100);
+          navigator.mediaSession.playbackState = 'playing';
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: track.title + ' • Sedang Memutar Musik',
+            artist: track.artist + ' (Vol ' + volPct + '%)',
+            album: getAppTitle() + ' • Lagu #' + (currentIdx + 1) + '/' + tracks.length
+          });
+          navigator.mediaSession.setActionHandler('play', function () {
+            if (!isPlaying) togglePutar(true);
+          });
+          navigator.mediaSession.setActionHandler('pause', function () {
+            if (isPlaying) togglePutar(true);
+          });
+          navigator.mediaSession.setActionHandler('previoustrack', laguSebelumnya);
+          navigator.mediaSession.setActionHandler('nexttrack', laguBerikutnya);
+        } catch (e) {}
+      }
+
+      function triggerSystemNotificationIfAllowed(track) {
+        if (!isPlaying || !track || !inBackgroundView) return;
+        if (!('Notification' in window)) return;
+        var volPct = Math.round(volumeVal * 100);
+        var bodyText = 'Judul: ' + track.title + ' | Artis: ' + track.artist + ' | Vol: ' + volPct + '% | Lagu ' + (currentIdx + 1) + '/' + tracks.length;
+        try {
+          if (Notification.permission === 'granted') {
+            new Notification('Sedang Memutar Musik (' + getAppTitle() + ')', {
+              body: bodyText,
+              tag: 'butab-musik-bg-status',
+              renotify: true,
+              silent: true
+            });
+          }
+        } catch (e) {}
+      }
+
+      function updateBackgroundNotifBanner() {
+        var banner = document.getElementById('musik-bg-notif-banner');
+        var detailEl = document.getElementById('musik-bg-notif-detail');
+        var metaEl = document.getElementById('musik-bg-notif-meta');
+        var toggleBtn = document.getElementById('btn-bg-notif-toggle');
+        var track = tracks[currentIdx] || null;
+
+        if (!banner) return;
+        if (!isPlaying || !track || !inBackgroundView) {
+          banner.classList.add('hidden');
+          return;
+        }
+
+        var volPct = Math.round(volumeVal * 100);
+        banner.classList.remove('hidden');
+        if (detailEl) {
+          detailEl.textContent = track.title + ' — ' + track.artist;
+        }
+        if (metaEl) {
+          metaEl.textContent = getAppTitle() + ' • Lagu ' + (currentIdx + 1) + '/' + tracks.length + ' • Vol ' + volPct + '% • ' + (isLoop ? 'Loop ON' : 'Loop OFF');
+        }
+        if (toggleBtn) {
+          toggleBtn.textContent = isPlaying ? 'Jeda' : 'Putar';
+        }
+      }
 
       function readCache() {
         try {
@@ -3686,34 +3796,37 @@
         if (judulEl) judulEl.textContent = track ? track.title : 'Belum ada lagu';
         if (artisEl) artisEl.textContent = track ? track.artist : 'Isi link di sheet MUSIK';
 
-        if (!listEl) return;
-        if (tracks.length === 0) {
-          listEl.innerHTML = '<div class="p-3.5 text-center text-xs text-slate-400">Belum ada lagu aktif di sheet MUSIK.</div>';
-          return;
+        if (listEl) {
+          if (tracks.length === 0) {
+            listEl.innerHTML = '<div class="p-3.5 text-center text-xs text-slate-400">Belum ada lagu aktif di sheet MUSIK.</div>';
+          } else {
+            var html = '';
+            for (var i = 0; i < tracks.length; i++) {
+              var t = tracks[i];
+              var aktif = (i === currentIdx);
+              var status = (aktif && isPlaying) ? '♪ Main' : (aktif ? 'Dipilih' : '▶');
+              html += '<button type="button" data-idx="' + i + '" class="musik-item w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 ' + (aktif ? 'bg-emerald-50' : 'hover:bg-slate-50') + '">' +
+                '<span class="min-w-0">' +
+                  '<span class="block text-xs font-extrabold truncate ' + (aktif ? 'text-emerald-700' : 'text-slate-800') + '">' + t.title + '</span>' +
+                  '<span class="block text-[10px] text-slate-400 truncate">' + t.artist + '</span>' +
+                '</span>' +
+                '<span class="text-[11px] font-extrabold shrink-0 ' + (aktif ? 'text-emerald-600' : 'text-slate-400') + '">' + status + '</span>' +
+              '</button>';
+            }
+            listEl.innerHTML = html;
+
+            var items = listEl.querySelectorAll('.musik-item');
+            for (var j = 0; j < items.length; j++) {
+              items[j].addEventListener('click', function () {
+                var idx = parseInt(this.getAttribute('data-idx'), 10);
+                if (!isNaN(idx)) pilihLagu(idx);
+              });
+            }
+          }
         }
 
-        var html = '';
-        for (var i = 0; i < tracks.length; i++) {
-          var t = tracks[i];
-          var aktif = (i === currentIdx);
-          var status = (aktif && isPlaying) ? '♪ Main' : (aktif ? 'Dipilih' : '▶');
-          html += '<button type="button" data-idx="' + i + '" class="musik-item w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 ' + (aktif ? 'bg-emerald-50' : 'hover:bg-slate-50') + '">' +
-            '<span class="min-w-0">' +
-              '<span class="block text-xs font-extrabold truncate ' + (aktif ? 'text-emerald-700' : 'text-slate-800') + '">' + t.title + '</span>' +
-              '<span class="block text-[10px] text-slate-400 truncate">' + t.artist + '</span>' +
-            '</span>' +
-            '<span class="text-[11px] font-extrabold shrink-0 ' + (aktif ? 'text-emerald-600' : 'text-slate-400') + '">' + status + '</span>' +
-          '</button>';
-        }
-        listEl.innerHTML = html;
-
-        var items = listEl.querySelectorAll('.musik-item');
-        for (var j = 0; j < items.length; j++) {
-          items[j].addEventListener('click', function () {
-            var idx = parseInt(this.getAttribute('data-idx'), 10);
-            if (!isNaN(idx)) pilihLagu(idx);
-          });
-        }
+        syncMediaSession(track);
+        updateBackgroundNotifBanner();
       }
 
       function muatDariSheet(tampilkanPesan) {
@@ -3778,6 +3891,9 @@
           if (typeof showToast === 'function') showToast('Belum ada lagu aktif di sheet MUSIK', 'error');
           return;
         }
+        if ('Notification' in window && Notification.permission === 'default') {
+          try { Notification.requestPermission(); } catch (e) {}
+        }
         audio.pause();
         audio.src = track.src;
         audio.volume = volumeVal;
@@ -3788,6 +3904,7 @@
           janji.then(function () {
             isPlaying = true;
             renderMusik();
+            triggerSystemNotificationIfAllowed(track);
           }).catch(function () {
             isPlaying = false;
             renderMusik();
@@ -3796,6 +3913,7 @@
         } else {
           isPlaying = true;
           renderMusik();
+          triggerSystemNotificationIfAllowed(track);
         }
       }
 
@@ -3811,7 +3929,7 @@
         }
       }
 
-      function togglePutar() {
+      function togglePutar(keepModalState) {
         if (tracks.length === 0) {
           muatDariSheet(true);
           return;
@@ -3820,27 +3938,34 @@
           audio.pause();
           isPlaying = false;
           renderMusik();
-          tutupModalMusik();
+          if (!keepModalState) tutupModalMusik();
         } else {
+          if ('Notification' in window && Notification.permission === 'default') {
+            try { Notification.requestPermission(); } catch (e) {}
+          }
           if (audio.src && !audio.ended) {
+            audio.volume = volumeVal;
+            audio.loop = isLoop;
             var p = audio.play();
             if (p && p.then) {
               p.then(function () {
                 isPlaying = true;
                 renderMusik();
-                tutupModalMusik();
+                triggerSystemNotificationIfAllowed(tracks[currentIdx]);
+                if (!keepModalState) tutupModalMusik();
               }).catch(function () {
                 putarLaguAktif();
-                tutupModalMusik();
+                if (!keepModalState) tutupModalMusik();
               });
             } else {
               isPlaying = true;
               renderMusik();
-              tutupModalMusik();
+              triggerSystemNotificationIfAllowed(tracks[currentIdx]);
+              if (!keepModalState) tutupModalMusik();
             }
           } else {
             putarLaguAktif();
-            tutupModalMusik();
+            if (!keepModalState) tutupModalMusik();
           }
         }
       }
@@ -3865,6 +3990,47 @@
         else renderMusik();
       }
 
+      function stopSaatLogout() {
+        audio.pause();
+        try { audio.currentTime = 0; } catch (e) {}
+        isPlaying = false;
+        inBackgroundView = false;
+        renderMusik();
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        inBackgroundView = Boolean(document.hidden);
+        updateBackgroundNotifBanner();
+        if (inBackgroundView && isPlaying && tracks[currentIdx]) {
+          syncMediaSession(tracks[currentIdx]);
+          triggerSystemNotificationIfAllowed(tracks[currentIdx]);
+        }
+      });
+
+      window.addEventListener('blur', function () {
+        if (isPlaying && tracks[currentIdx]) {
+          inBackgroundView = true;
+          updateBackgroundNotifBanner();
+          syncMediaSession(tracks[currentIdx]);
+          triggerSystemNotificationIfAllowed(tracks[currentIdx]);
+        }
+      });
+
+      window.addEventListener('focus', function () {
+        if (!document.hidden) {
+          inBackgroundView = false;
+          updateBackgroundNotifBanner();
+        }
+      });
+
+      window.addEventListener('pagehide', function () {
+        if (isPlaying && tracks[currentIdx]) {
+          inBackgroundView = true;
+          syncMediaSession(tracks[currentIdx]);
+          triggerSystemNotificationIfAllowed(tracks[currentIdx]);
+        }
+      });
+
       window.openMusikModal = function () {
         if (tracks.length === 0) {
           tracks = readCache();
@@ -3876,6 +4042,10 @@
         if (!hasFetchedSheet) {
           muatDariSheet(false);
         }
+      };
+
+      window.MusikPlayer = {
+        onLogout: stopSaatLogout
       };
 
       audio.addEventListener('ended', function () {
@@ -3890,17 +4060,22 @@
       var btnLoop = document.getElementById('btn-loop-musik');
       var btnMuat = document.getElementById('btn-muat-musik');
       var volInput = document.getElementById('musik-volume');
+      var btnBgToggle = document.getElementById('btn-bg-notif-toggle');
+      var btnBgOpen = document.getElementById('btn-bg-notif-open');
 
       if (btnPrev) btnPrev.addEventListener('click', laguSebelumnya);
-      if (btnPlay) btnPlay.addEventListener('click', togglePutar);
+      if (btnPlay) btnPlay.addEventListener('click', function () { togglePutar(false); });
       if (btnNext) btnNext.addEventListener('click', laguBerikutnya);
       if (btnMuat) btnMuat.addEventListener('click', function () { muatDariSheet(true); });
+      if (btnBgToggle) btnBgToggle.addEventListener('click', function () { togglePutar(true); });
+      if (btnBgOpen) btnBgOpen.addEventListener('click', function () { window.openMusikModal(); });
 
       if (btnLoop) {
         btnLoop.addEventListener('click', function () {
           isLoop = !isLoop;
           audio.loop = isLoop;
           btnLoop.textContent = isLoop ? 'Loop: ON' : 'Loop: OFF';
+          renderMusik();
         });
       }
 
@@ -3911,6 +4086,7 @@
           audio.volume = volumeVal;
           var teks = document.getElementById('musik-volume-teks');
           if (teks) teks.textContent = pct + '%';
+          renderMusik();
         });
       }
     })();
