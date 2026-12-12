@@ -3,21 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini Music Player - BuTab Ule Cell</title>
+  <title>Home - BuTab Ule Cell</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 p-4">
+<body class="bg-slate-100 text-slate-800 min-h-screen">
 
-  <!-- TOMBOL TRIGGER MINI PLAYER (Bisa ditaruh di header Admin & Anggota) -->
-  <button type="button" onclick="openMusicDrawer()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold transition">
-    <span id="icon-music-trigger">▶</span>
-    <span id="label-music-trigger" class="max-w-[110px] truncate">Musik</span>
-  </button>
+  <!-- HALAMAN HOME -->
+  <div id="page-home" class="max-w-xl mx-auto p-4 space-y-4">
+    <!-- Header Home dengan tombol Musik di sebelah kanan -->
+    <header class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-xs">
+      <div class="min-w-0">
+        <h1 class="font-extrabold text-sm text-slate-900 truncate">Beranda</h1>
+        <p class="text-[11px] text-slate-500 truncate">Ringkasan akun & menu utama</p>
+      </div>
 
-  <!-- MODAL MINI MUSIC PLAYER (ADMIN & ANGGOTA HANYA PLAY / PILIH LAGU) -->
-  <div id="modal-music-player" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+      <!-- Tombol Musik di sebelah kanan halaman Home -->
+      <button type="button" onclick="openMusicDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold transition shrink-0">
+        <span id="icon-music-trigger">▶</span>
+        <span id="label-music-trigger">Musik</span>
+      </button>
+    </header>
+
+    <!-- Konten Home lainnya -->
+    <section class="bg-white border border-slate-200/80 rounded-2xl p-4">
+      <p class="text-xs text-slate-500">Konten utama halaman Home...</p>
+    </section>
+  </div>
+
+  <!-- MODAL MINI MUSIC PLAYER (Dibuka hanya saat tombol Musik diklik) -->
+  <div id="modal-music-player" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col max-h-[85vh]">
-      
+
       <!-- Header Modal -->
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
         <div>
@@ -36,8 +52,8 @@
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
               <span id="music-now-badge" class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase">Siap Diputar</span>
-              <h4 id="music-current-title" class="font-extrabold text-sm text-slate-900 truncate mt-1">Memuat lagu...</h4>
-              <p id="music-current-artist" class="text-xs text-slate-500 truncate">Playlist Sheet</p>
+              <h4 id="music-current-title" class="font-extrabold text-sm text-slate-900 truncate mt-1">Belum ada lagu</h4>
+              <p id="music-current-artist" class="text-xs text-slate-500 truncate">Daftar dari Sheet MUSIK</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="prevMusicTrack()" class="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition" title="Sebelumnya">
@@ -75,7 +91,7 @@
             </button>
           </div>
           <div id="music-playlist-container" class="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden bg-white">
-            <div class="p-4 text-center text-xs text-slate-400">Memuat daftar lagu...</div>
+            <div class="p-4 text-center text-xs text-slate-400">Klik "Muat Ulang" atau pilih lagu setelah sheet MUSIK diisi.</div>
           </div>
         </div>
       </div>
@@ -84,7 +100,7 @@
   </div>
 
   <script>
-    // Ganti dengan URL Web App Apps Script kamu (atau gunakan fungsi callGasApi yang sudah ada)
+    // Ganti dengan URL Web App Apps Script kamu
     const MUSIC_GAS_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOY_KAMU/exec';
     const STORAGE_KEY_SHEET_MUSIC = 'butab_sheet_music_cache_v1';
 
@@ -93,9 +109,10 @@
     let isMusicPlaying = false;
     let isMusicLoop = true;
     let musicVolume = 0.65;
+    let hasFetchedMusicOnce = false;
 
     const htmlAudioPlayer = new Audio();
-    htmlAudioPlayer.preload = 'metadata';
+    htmlAudioPlayer.preload = 'none';
 
     function loadCachedSheetMusic() {
       try {
@@ -109,7 +126,6 @@
     }
 
     function fetchSheetMusicTracks(showAlert = false) {
-      // Tampilkan cache dulu agar instan
       if (musicTracks.length === 0) {
         musicTracks = loadCachedSheetMusic();
         updateMusicUI();
@@ -118,6 +134,7 @@
       fetch(`${MUSIC_GAS_URL}?action=getMusicPlaylist`)
         .then(res => res.json())
         .then(data => {
+          hasFetchedMusicOnce = true;
           const list = (data && Array.isArray(data.tracks)) ? data.tracks : [];
           const activeId = musicTracks[currentTrackIdx] ? musicTracks[currentTrackIdx].id : null;
 
@@ -128,7 +145,9 @@
             src: String(item.url || '').trim()
           })).filter(t => t.src);
 
-          localStorage.setItem(STORAGE_KEY_SHEET_MUSIC, JSON.stringify(musicTracks));
+          try {
+            localStorage.setItem(STORAGE_KEY_SHEET_MUSIC, JSON.stringify(musicTracks));
+          } catch (e) {}
 
           if (activeId) {
             const idx = musicTracks.findIndex(t => t.id === activeId);
@@ -138,18 +157,19 @@
           }
 
           updateMusicUI();
-          if (showAlert) alert('Daftar lagu berhasil diperbarui dari Sheet!');
+          if (showAlert) alert('Daftar lagu diperbarui.');
         })
         .catch(() => {
+          hasFetchedMusicOnce = true;
           updateMusicUI();
-          if (showAlert) alert('Gagal mengambil data dari Sheet. Menggunakan cache lokal.');
+          if (showAlert) alert('Belum dapat memuat daftar lagu dari Sheet.');
         });
     }
 
     function startCurrentMusicTrack() {
       const track = musicTracks[currentTrackIdx];
       if (!track || !track.src) {
-        alert('Belum ada link lagu di Sheet MUSIK.');
+        alert('Belum ada lagu aktif di sheet MUSIK.');
         return;
       }
 
@@ -166,7 +186,7 @@
         .catch(() => {
           isMusicPlaying = false;
           updateMusicUI();
-          alert('Audio tidak dapat diputar. Pastikan link di Sheet berupa direct link audio (.mp3/.ogg/.wav).');
+          alert('Audio tidak dapat diputar.');
         });
     }
 
@@ -237,6 +257,7 @@
       }
     }
 
+    // Dipanggil hanya saat tombol Musik di halaman Home diklik
     function openMusicDrawer() {
       const modal = document.getElementById('modal-music-player');
       if (modal) {
@@ -244,7 +265,9 @@
         modal.classList.add('flex');
       }
       updateMusicUI();
-      fetchSheetMusicTracks(false);
+      if (!hasFetchedMusicOnce || musicTracks.length === 0) {
+        fetchSheetMusicTracks(false);
+      }
     }
 
     function closeMusicDrawer() {
@@ -274,7 +297,7 @@
       if (labelModal) labelModal.innerText = isMusicPlaying ? 'Jeda' : 'Putar';
 
       if (titleEl) titleEl.innerText = track ? track.title : 'Belum ada lagu';
-      if (artistEl) artistEl.innerText = track ? track.artist : 'Isi link lagu di sheet MUSIK';
+      if (artistEl) artistEl.innerText = track ? track.artist : 'Sheet MUSIK belum ada / kosong';
 
       if (badgeEl) {
         badgeEl.innerText = isMusicPlaying ? 'Sedang Diputar' : 'Siap Diputar';
@@ -285,7 +308,7 @@
 
       if (listEl) {
         if (musicTracks.length === 0) {
-          listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Belum ada lagu aktif di sheet <b>MUSIK</b>.</div>`;
+          listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Belum ada lagu aktif. Buat tab <b>MUSIK</b> di Google Sheets jika ingin menambahkan.</div>`;
           return;
         }
 
@@ -305,10 +328,6 @@
         }).join('');
       }
     }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      fetchSheetMusicTracks(false);
-    });
   </script>
 </body>
 </html>
