@@ -3651,9 +3651,12 @@
 
       <div class="modal-scroll-area p-4 space-y-3.5 overflow-y-auto">
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div id="musik-judul-aktif" class="font-extrabold text-xs text-slate-900 truncate">Belum ada lagu</div>
-            <div id="musik-artis-aktif" class="text-[11px] text-slate-500 truncate">Klik Muat Ulang untuk ambil dari sheet MUSIK</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <div id="musik-judul-aktif" class="font-extrabold text-xs text-slate-900 truncate">Belum ada lagu</div>
+              <span id="musik-waktu-mundur" class="hidden px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-mono text-[10px] font-extrabold shrink-0">-00:00</span>
+            </div>
+            <div id="musik-artis-aktif" class="text-[11px] text-slate-500 truncate mt-0.5">Klik Muat Ulang untuk ambil dari sheet MUSIK</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="btn-prev-musik" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold transition">⏮</button>
@@ -3692,15 +3695,23 @@
   <script>
     (function () {
       var CACHE_KEY = 'butab_musik_cache_v1';
+      var STATE_KEY = 'butab_musik_state_v1';
       var tracks = [];
       var currentIdx = 0;
-      var isPlaying = false;
       var isLoop = true;
       var volumeVal = 1.0;
       var hasFetchedSheet = false;
-      var audio = new Audio();
+
+      // Pakai singleton audio di window agar tidak pernah dobel jika halaman/script ter-inisialisasi ulang
+      var audio = window.__butabSharedAudio || new Audio();
+      window.__butabSharedAudio = audio;
       audio.preload = 'none';
       audio.volume = volumeVal;
+
+      // Sumber kebenaran tunggal: cek langsung status nyata objek audio
+      function isAudioReallyPlaying() {
+        return Boolean(audio && audio.src && !audio.paused && !audio.ended);
+      }
 
       function readCache() {
         try {
@@ -3719,9 +3730,77 @@
         } catch (e) {}
       }
 
-      function renderMusik() {
+      function readSavedPlaybackState() {
+        try {
+          var raw = localStorage.getItem(STATE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function savePlaybackState(playingOverride) {
+        try {
+          var track = tracks[currentIdx] || null;
+          var playingNow = typeof playingOverride === 'boolean' ? playingOverride : isAudioReallyPlaying();
+          localStorage.setItem(STATE_KEY, JSON.stringify({
+            trackId: track ? track.id : '',
+            trackSrc: track ? track.src : (audio.src || ''),
+            currentIdx: currentIdx,
+            currentTime: Number(audio.currentTime) || 0,
+            isPlaying: playingNow,
+            isLoop: isLoop,
+            volumeVal: volumeVal,
+            updatedAt: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      function clearPlaybackState() {
+        try {
+          localStorage.removeItem(STATE_KEY);
+        } catch (e) {}
+      }
+
+      function formatDurasiMundur(detik) {
+        if (!isFinite(detik) || detik < 0) return '';
+        var total = Math.max(0, Math.ceil(detik));
+        var jam = Math.floor(total / 3600);
+        var mnt = Math.floor((total % 3600) / 60);
+        var dtk = total % 60;
+        var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+        return '-' + (jam > 0 ? (jam + ':' + pad(mnt) + ':' + pad(dtk)) : (pad(mnt) + ':' + pad(dtk)));
+      }
+
+      function updateCountdownDisplay() {
+        var el = document.getElementById('musik-waktu-mundur');
+        if (!el) return;
         var track = tracks[currentIdx] || null;
-        var sym = isPlaying ? '❚❚' : '▶';
+        if (!track || !audio.src || !isFinite(audio.duration) || audio.duration <= 0) {
+          el.classList.add('hidden');
+          el.textContent = '-00:00';
+          return;
+        }
+        var sisa = Math.max(0, audio.duration - (audio.currentTime || 0));
+        el.textContent = formatDurasiMundur(sisa);
+        el.classList.remove('hidden');
+      }
+
+      function syncIdxFromAudioSrc() {
+        if (!audio.src || tracks.length === 0) return;
+        for (var i = 0; i < tracks.length; i++) {
+          if (tracks[i].src === audio.src) {
+            currentIdx = i;
+            return;
+          }
+        }
+      }
+
+      function renderMusik() {
+        syncIdxFromAudioSrc();
+        var playingNow = isAudioReallyPlaying();
+        var track = tracks[currentIdx] || null;
+        var sym = playingNow ? '❚❚' : '▶';
 
         var icons = document.querySelectorAll('.musik-btn-icon');
         for (var a = 0; a < icons.length; a++) {
@@ -3729,7 +3808,7 @@
         }
         var labels = document.querySelectorAll('.musik-btn-label');
         for (var b = 0; b < labels.length; b++) {
-          labels[b].textContent = (isPlaying && track) ? track.title : 'Musik';
+          labels[b].textContent = (playingNow && track) ? track.title : 'Musik';
         }
 
         var playIcon = document.getElementById('musik-play-icon');
@@ -3739,9 +3818,10 @@
         var listEl = document.getElementById('musik-daftar-lagu');
 
         if (playIcon) playIcon.textContent = sym;
-        if (playLabel) playLabel.textContent = isPlaying ? 'Jeda' : 'Putar';
+        if (playLabel) playLabel.textContent = playingNow ? 'Jeda' : 'Putar';
         if (judulEl) judulEl.textContent = track ? track.title : 'Belum ada lagu';
         if (artisEl) artisEl.textContent = track ? track.artist : 'Isi link di sheet MUSIK';
+        updateCountdownDisplay();
 
         if (!listEl) return;
         if (tracks.length === 0) {
@@ -3753,7 +3833,7 @@
         for (var i = 0; i < tracks.length; i++) {
           var t = tracks[i];
           var aktif = (i === currentIdx);
-          var status = (aktif && isPlaying) ? '♪ Main' : (aktif ? 'Dipilih' : '▶');
+          var status = (aktif && playingNow) ? '♪ Main' : (aktif ? 'Dipilih' : '▶');
           html += '<button type="button" data-idx="' + i + '" class="musik-item w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 ' + (aktif ? 'bg-emerald-50' : 'hover:bg-slate-50') + '">' +
             '<span class="min-w-0">' +
               '<span class="block text-xs font-extrabold truncate ' + (aktif ? 'text-emerald-700' : 'text-slate-800') + '">' + t.title + '</span>' +
@@ -3785,6 +3865,7 @@
             hasFetchedSheet = true;
             var rawList = (res && Array.isArray(res.tracks)) ? res.tracks : [];
             var aktifId = tracks[currentIdx] ? tracks[currentIdx].id : null;
+            var aktifSrc = audio.src || (tracks[currentIdx] ? tracks[currentIdx].src : '');
             var bersih = [];
 
             for (var i = 0; i < rawList.length; i++) {
@@ -3803,10 +3884,10 @@
             tracks = bersih;
             saveCache(tracks);
 
-            if (aktifId) {
+            if (aktifId || aktifSrc) {
               var ketemu = -1;
               for (var k = 0; k < tracks.length; k++) {
-                if (tracks[k].id === aktifId) {
+                if ((aktifSrc && tracks[k].src === aktifSrc) || (aktifId && tracks[k].id === aktifId)) {
                   ketemu = k;
                   break;
                 }
@@ -3829,29 +3910,45 @@
           });
       }
 
-      function putarLaguAktif() {
+      function putarLaguAktif(startTimeSec) {
         var track = tracks[currentIdx];
         if (!track || !track.src) {
           if (typeof showToast === 'function') showToast('Belum ada lagu aktif di sheet MUSIK', 'error');
           return;
         }
-        audio.pause();
-        audio.src = track.src;
+        var sameSource = (audio.src === track.src);
+        if (!sameSource) {
+          audio.pause();
+          audio.src = track.src;
+        }
         audio.volume = volumeVal;
         audio.loop = isLoop;
+
+        if (typeof startTimeSec === 'number' && startTimeSec > 0) {
+          try {
+            if (audio.readyState >= 1) {
+              audio.currentTime = startTimeSec;
+            } else {
+              audio.addEventListener('loadedmetadata', function onMeta() {
+                audio.removeEventListener('loadedmetadata', onMeta);
+                try { audio.currentTime = startTimeSec; } catch (e) {}
+              });
+            }
+          } catch (e) {}
+        }
 
         var janji = audio.play();
         if (janji && janji.then) {
           janji.then(function () {
-            isPlaying = true;
+            savePlaybackState(true);
             renderMusik();
           }).catch(function () {
-            isPlaying = false;
+            savePlaybackState(false);
             renderMusik();
             if (typeof showToast === 'function') showToast('Lagu tidak bisa diputar', 'error');
           });
         } else {
-          isPlaying = true;
+          savePlaybackState(true);
           renderMusik();
         }
       }
@@ -3873,55 +3970,74 @@
           muatDariSheet(true);
           return;
         }
-        if (isPlaying) {
+        // Cek kondisi nyata audio: jika sedang berputar -> JEDA (bukan play ulang!)
+        if (isAudioReallyPlaying()) {
           audio.pause();
-          isPlaying = false;
+          savePlaybackState(false);
           renderMusik();
           tutupModalMusik();
-        } else {
-          if (audio.src && !audio.ended) {
-            audio.volume = volumeVal;
-            audio.loop = isLoop;
-            var p = audio.play();
-            if (p && p.then) {
-              p.then(function () {
-                isPlaying = true;
-                renderMusik();
-                tutupModalMusik();
-              }).catch(function () {
-                putarLaguAktif();
-                tutupModalMusik();
-              });
-            } else {
-              isPlaying = true;
+          return;
+        }
+
+        var track = tracks[currentIdx] || null;
+        // Jika lagu yang sama sudah dimuat dan sedang jeda -> LANJUTKAN dari detik terakhir
+        if (track && audio.src === track.src && !audio.ended) {
+          audio.volume = volumeVal;
+          audio.loop = isLoop;
+          var p = audio.play();
+          if (p && p.then) {
+            p.then(function () {
+              savePlaybackState(true);
               renderMusik();
               tutupModalMusik();
-            }
+            }).catch(function () {
+              putarLaguAktif(audio.currentTime || 0);
+              tutupModalMusik();
+            });
           } else {
-            putarLaguAktif();
+            savePlaybackState(true);
+            renderMusik();
             tutupModalMusik();
           }
+        } else {
+          var saved = readSavedPlaybackState();
+          var resumePos = (saved && track && saved.trackSrc === track.src && saved.currentTime > 0) ? saved.currentTime : 0;
+          putarLaguAktif(resumePos);
+          tutupModalMusik();
         }
       }
 
       function pilihLagu(idx) {
         if (idx < 0 || idx >= tracks.length) return;
+        // Jika lagu yang sama sudah berjalan, cukup perbarui tampilan tanpa restart dari detik 0
+        if (idx === currentIdx && isAudioReallyPlaying()) {
+          renderMusik();
+          return;
+        }
         currentIdx = idx;
-        putarLaguAktif();
+        putarLaguAktif(0);
       }
 
       function laguSebelumnya() {
         if (tracks.length === 0) return;
+        var wasPlaying = isAudioReallyPlaying();
         currentIdx = (currentIdx - 1 + tracks.length) % tracks.length;
-        if (isPlaying) putarLaguAktif();
-        else renderMusik();
+        if (wasPlaying) putarLaguAktif(0);
+        else {
+          savePlaybackState(false);
+          renderMusik();
+        }
       }
 
       function laguBerikutnya() {
         if (tracks.length === 0) return;
+        var wasPlaying = isAudioReallyPlaying();
         currentIdx = (currentIdx + 1) % tracks.length;
-        if (isPlaying) putarLaguAktif();
-        else renderMusik();
+        if (wasPlaying) putarLaguAktif(0);
+        else {
+          savePlaybackState(false);
+          renderMusik();
+        }
       }
 
       function hentikanMusikTotal() {
@@ -3931,20 +4047,63 @@
           audio.removeAttribute('src');
           audio.load();
         } catch (e) {}
-        isPlaying = false;
+        clearPlaybackState();
         renderMusik();
       }
 
-      // Saat pindah aplikasi / tab disembunyikan: musik tetap boleh berjalan & tampilkan identitas aplikasi di notifikasi media
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) {
+      function sinkronkanStatusSaatKembali() {
+        if (tracks.length === 0) {
+          tracks = readCache();
+        }
+        // 1. Jika objek audio memang masih berputar di latar belakang, langsung sinkronkan tombol menjadi Jeda (❚❚)
+        if (isAudioReallyPlaying()) {
+          syncIdxFromAudioSrc();
+          savePlaybackState(true);
+          renderMusik();
+          return;
+        }
+
+        // 2. Jika WebView sempat memuat ulang halaman saat keluar layar, lanjutkan dari detik terakhir
+        if (!audio.src && tracks.length > 0) {
+          var saved = readSavedPlaybackState();
+          if (saved && saved.isPlaying && (Date.now() - (saved.updatedAt || 0) < 6 * 3600 * 1000)) {
+            var ketemu = -1;
+            for (var i = 0; i < tracks.length; i++) {
+              if ((saved.trackSrc && tracks[i].src === saved.trackSrc) || (saved.trackId && tracks[i].id === saved.trackId)) {
+                ketemu = i;
+                break;
+              }
+            }
+            if (ketemu >= 0) {
+              currentIdx = ketemu;
+              if (typeof saved.isLoop === 'boolean') isLoop = saved.isLoop;
+              if (typeof saved.volumeVal === 'number') volumeVal = saved.volumeVal;
+              putarLaguAktif(saved.currentTime || 0);
+              return;
+            }
           }
+        }
+
+        renderMusik();
+      }
+
+      // Sinkronkan UI saat keluar/masuk layar atau aplikasi kembali aktif
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          savePlaybackState();
+        } else {
+          sinkronkanStatusSaatKembali();
+        }
       });
+      window.addEventListener('pageshow', sinkronkanStatusSaatKembali);
+      window.addEventListener('focus', renderMusik);
+      window.addEventListener('pagehide', function () { savePlaybackState(); });
 
       window.openMusikModal = function () {
         if (tracks.length === 0) {
           tracks = readCache();
         }
+        // Pastikan status tombol Jeda/Putar langsung sinkron dengan kondisi audio saat pop-up dibuka
         renderMusik();
         if (typeof openModal === 'function') {
           openModal('modal-musik');
@@ -3958,9 +4117,31 @@
         onLogout: hentikanMusikTotal
       };
 
+      audio.addEventListener('play', function () {
+        savePlaybackState(true);
+        renderMusik();
+      });
+      audio.addEventListener('playing', function () {
+        savePlaybackState(true);
+        renderMusik();
+      });
+      audio.addEventListener('pause', function () {
+        if (!audio.ended) {
+          savePlaybackState(false);
+          renderMusik();
+        }
+      });
+      audio.addEventListener('loadedmetadata', updateCountdownDisplay);
+      audio.addEventListener('durationchange', updateCountdownDisplay);
+      audio.addEventListener('timeupdate', updateCountdownDisplay);
       audio.addEventListener('ended', function () {
-        if (!isLoop && isPlaying && tracks.length > 0) {
-          laguBerikutnya();
+        updateCountdownDisplay();
+        if (!isLoop && tracks.length > 0) {
+          currentIdx = (currentIdx + 1) % tracks.length;
+          putarLaguAktif(0);
+        } else {
+          savePlaybackState(false);
+          renderMusik();
         }
       });
 
@@ -3981,6 +4162,7 @@
           isLoop = !isLoop;
           audio.loop = isLoop;
           btnLoop.textContent = isLoop ? 'Loop: ON' : 'Loop: OFF';
+          savePlaybackState();
         });
       }
 
@@ -3991,11 +4173,12 @@
           audio.volume = volumeVal;
           var teks = document.getElementById('musik-volume-teks');
           if (teks) teks.textContent = pct + '%';
+          savePlaybackState();
         });
       }
 
       tracks = readCache();
-      renderMusik();
+      sinkronkanStatusSaatKembali();
       muatDariSheet(false);
     })();
   </script>
