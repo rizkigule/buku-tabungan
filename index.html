@@ -2314,6 +2314,7 @@
 
       container.innerHTML = filtered.map((ang, idx) => {
         const isAktif = Number(ang.saldo || 0) > 0;
+        const isDefaultPin = Boolean(ang.isDefaultPin);
         const rankNum = rankMap[ang.id] || 0;
         let rankBadgeHtml = '';
         if (anggotaSortByLevel && rankNum > 0) {
@@ -2365,10 +2366,17 @@
             </div>
 
             <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 pt-2 border-t border-slate-100/80 sm:pt-0 sm:border-t-0 shrink-0">
-              <button type="button" onclick="openResetPinModal('${ang.id}', '${safeNama}')" title="Reset PIN" class="py-2 px-2 sm:px-2.5 bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-400/70 rounded-xl transition flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold whitespace-nowrap">
-                ${SVG_ICONS.keyRoundSm}
-                <span>Reset PIN</span>
-              </button>
+              ${isDefaultPin ? `
+                <button type="button" disabled title="PIN anggota masih bawaan (123456)" class="py-2 px-2 sm:px-2.5 bg-slate-100 text-slate-400 border border-slate-400/50 rounded-xl opacity-60 cursor-not-allowed flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold select-none whitespace-nowrap">
+                  ${SVG_ICONS.keyRoundSm}
+                  <span>Reset PIN</span>
+                </button>
+              ` : `
+                <button type="button" onclick="openResetPinModal('${ang.id}', '${safeNama}')" title="Reset PIN" class="py-2 px-2 sm:px-2.5 bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-400/70 rounded-xl transition flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold whitespace-nowrap">
+                  ${SVG_ICONS.keyRoundSm}
+                  <span>Reset PIN</span>
+                </button>
+              `}
               <button type="button" onclick="openModalEditAnggota('${ang.id}')" title="Edit Data Anggota" class="py-2 px-2 sm:px-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-slate-400/70 rounded-xl transition flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold whitespace-nowrap">
                 ${SVG_ICONS.editSm}
                 <span>Edit</span>
@@ -2748,6 +2756,7 @@
           nama: nama,
           wa: wa,
           alamat: alamat,
+          isDefaultPin: true,
           saldo: 0
         });
         applyAdminCacheToUI();
@@ -3300,8 +3309,20 @@
       const nama = document.getElementById('reset-pin-nama').innerText;
       const defaultPin = '123456';
 
+      const markAnggotaDefaultPinLocal = () => {
+        if (adminDataCache && Array.isArray(adminDataCache.anggotaList)) {
+          const target = adminDataCache.anggotaList.find(a => a.id === id);
+          if (target) {
+            target.isDefaultPin = true;
+            saveAdminDataSnapshot(adminDataCache);
+            renderAnggotaList();
+          }
+        }
+      };
+
       if (!navigator.onLine || isOfflineMode) {
         isOfflineMode = true;
+        markAnggotaDefaultPinLocal();
         enqueueOfflineJob('RESET_PIN', `Reset PIN • ${nama}`, 'PIN diatur ke 123456', { idAnggota: id, defaultPin });
         closeModal('modal-reset-pin');
         showToast('Mode Offline: Reset PIN disimpan ke antrian');
@@ -3315,6 +3336,7 @@
           isOfflineMode = false;
           updateOfflineBannerUI();
           if (res.success) {
+            markAnggotaDefaultPinLocal();
             showToast(res.message);
             closeModal('modal-reset-pin');
           } else {
