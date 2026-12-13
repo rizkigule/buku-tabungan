@@ -2217,10 +2217,10 @@
       const detailContentHtml = isCompactHome
         ? `
             <div class="min-w-0 flex-1 flex flex-col justify-center">
-              <p class="font-bold ${nameSizeClass} text-slate-900 leading-snug truncate">${String(trx.namaAnggota || '').toUpperCase()}</p>
-              <div class="flex items-center gap-1 min-w-0 ${subRowMarginClass} leading-normal py-[1px]">
-                <span class="${dateSizeClass} text-slate-500 leading-normal shrink-0">${formatTanggalIndo(trx.tanggal)}</span>
-                ${trx.catatan ? `<span class="text-slate-300 text-[9px] leading-normal shrink-0">•</span><span class="${noteSizeClass} text-slate-600 leading-normal py-[1px] truncate">${trx.catatan}</span>` : ''}
+              <span class="${dateSizeClass} text-slate-500 leading-none">${formatTanggalIndo(trx.tanggal)}</span>
+              <div class="flex items-baseline gap-1 min-w-0 ${subRowMarginClass}">
+                <p class="font-bold ${nameSizeClass} text-slate-900 leading-snug shrink-0 max-w-[65%] truncate">${String(trx.namaAnggota || '').toUpperCase()}</p>
+                ${trx.catatan ? `<span class="text-slate-300 text-[9px] shrink-0">•</span><span class="${noteSizeClass} text-slate-600 leading-snug truncate min-w-0 flex-1">${trx.catatan}</span>` : ''}
               </div>
             </div>
           `
