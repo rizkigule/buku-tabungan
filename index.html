@@ -2083,12 +2083,8 @@
       const innerGapClass = isCompactHome ? 'gap-2' : 'gap-2 md:gap-2.5';
       const subRowMarginClass = isCompactHome ? 'mt-0.5' : 'mt-0.5';
 
-      return `
-        <div class="${rowPadClass} ${stripeBgClass} flex items-center justify-between gap-2 transition">
-          <div class="flex items-center ${innerGapClass} min-w-0 flex-1">
-            <div class="${iconBoxClass} ${badgeColor} flex items-center justify-center shrink-0">
-              ${iconSvg}
-            </div>
+      const detailContentHtml = isCompactHome
+        ? `
             <div class="min-w-0 flex-1 flex flex-col justify-center">
               <p class="font-bold ${nameSizeClass} text-slate-900 leading-snug truncate">${String(trx.namaAnggota || '').toUpperCase()}</p>
               <div class="flex items-center gap-1 min-w-0 ${subRowMarginClass} leading-normal py-[1px]">
@@ -2096,6 +2092,24 @@
                 ${trx.catatan ? `<span class="text-slate-300 text-[9px] leading-normal shrink-0">•</span><span class="${noteSizeClass} text-slate-600 leading-normal py-[1px] truncate">${trx.catatan}</span>` : ''}
               </div>
             </div>
+          `
+        : `
+            <div class="min-w-0 flex-1 flex flex-col justify-center">
+              <span class="${dateSizeClass} text-slate-500 leading-tight">${formatTanggalIndo(trx.tanggal)}</span>
+              <div class="flex items-baseline gap-1.5 min-w-0 ${subRowMarginClass}">
+                <p class="font-bold ${nameSizeClass} text-slate-900 leading-snug shrink-0 max-w-[65%] truncate">${String(trx.namaAnggota || '').toUpperCase()}</p>
+                ${trx.catatan ? `<span class="text-slate-300 text-[10px] shrink-0">•</span><span class="${noteSizeClass} text-slate-600 leading-snug truncate min-w-0 flex-1">${trx.catatan}</span>` : ''}
+              </div>
+            </div>
+          `;
+
+      return `
+        <div class="${rowPadClass} ${stripeBgClass} flex items-center justify-between gap-2 transition">
+          <div class="flex items-center ${innerGapClass} min-w-0 flex-1">
+            <div class="${iconBoxClass} ${badgeColor} flex items-center justify-center shrink-0">
+              ${iconSvg}
+            </div>
+            ${detailContentHtml}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="font-extrabold ${amountSizeClass} ${amountColor}">${sign} ${formatRupiah(trx.jumlah)}</span>
