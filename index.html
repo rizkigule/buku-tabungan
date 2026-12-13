@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Aplikasi Buku Tabungan</title>
+  <!-- Preconnect ke CDN & GAS untuk mempercepat handshake pertama -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -199,8 +205,8 @@
               <span>Jika lupa PIN, silahkan hubungi Admin</span>
             </p>
           </div>
-          <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
-            <span>Masuk sebagai Anggota</span>
+          <button type="submit" id="btn-submit-login-anggota" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-500/80 disabled:cursor-wait text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+            <span id="lbl-btn-login-anggota">Masuk sebagai Anggota</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
@@ -217,15 +223,15 @@
               </button>
             </div>
           </div>
-          <button type="submit" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-            <span>Masuk Panel Admin</span>
+          <button type="submit" id="btn-submit-login-admin" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-700 disabled:cursor-wait text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+            <span id="lbl-btn-login-admin">Masuk Panel Admin</span>
             <i data-lucide="key-round" class="w-4 h-4"></i>
           </button>
         </form>
       </div>
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 text-center">
         <p class="text-[11px] font-semibold text-slate-500">&copy; 2026 BuTab Ule Cell</p>
-        <p class="text-[10px] text-slate-400 mt-0.5">v2.3</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">v2.4</p>
       </div>
     </div>
   </div>
@@ -645,7 +651,7 @@
                 <span>Hapus Cache</span>
                 <span class="cache-size-label font-mono text-[10px] text-slate-400">(0 B)</span>
               </button>
-              <p class="text-[10px] font-semibold text-slate-400 leading-tight">&copy; 2026 BuTab Ule Cell <span class="font-normal">• v2.3</span></p>
+              <p class="text-[10px] font-semibold text-slate-400 leading-tight">&copy; 2026 BuTab Ule Cell <span class="font-normal">• v2.4</span></p>
             </div>
           </div>
         </section>
@@ -827,7 +833,7 @@
                 <span>Hapus Cache</span>
                 <span class="cache-size-label font-mono text-[10px] text-slate-400">(0 B)</span>
               </button>
-              <p class="text-[10px] font-semibold text-slate-400 leading-tight">&copy; 2026 BuTab Ule Cell <span class="font-normal">• v2.3</span></p>
+              <p class="text-[10px] font-semibold text-slate-400 leading-tight">&copy; 2026 BuTab Ule Cell <span class="font-normal">• v2.4</span></p>
             </div>
           </div>
         </section>
@@ -1075,6 +1081,8 @@
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxXcEB1vOLvZVJGgnWo_KBbdzKJ0lQkTZS14PswGoLNTqrSXADUYaQXevgRrdn6-Ri6/exec';
     const DEFAULT_NAMA_TABUNGAN = 'BuTab Ule Cell';
     const DEFAULT_PIN_ANGGOTA = '123456';
+    const GAS_TIMEOUT_DEFAULT_MS = 20000;
+    const GAS_TIMEOUT_LOGIN_MS = 14000;
 
     // Kumpulan SVG inline ringan untuk elemen dinamis (menghindari pemindaian ulang lucide.createIcons ke seluruh DOM)
     const SVG_ICONS = {
@@ -1097,20 +1105,54 @@
       checkEmerald: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-emerald-600 shrink-0"><path d="M20 6 9 17l-5-5"/></svg>'
     };
 
-    function callGasApi(action, payload = {}) {
+    function callGasApi(action, payload = {}, opts = {}) {
+      const timeoutMs = Number(opts.timeoutMs) || GAS_TIMEOUT_DEFAULT_MS;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timerId = controller
+        ? setTimeout(() => {
+            try { controller.abort(); } catch (e) {}
+          }, timeoutMs)
+        : null;
+
       return fetch(WEB_APP_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: action, payload: payload })
+        body: JSON.stringify({ action: action, payload: payload }),
+        signal: controller ? controller.signal : undefined
       })
       .then(async (res) => {
+        if (timerId) clearTimeout(timerId);
         const text = await res.text();
         try {
           return JSON.parse(text);
         } catch (e) {
           throw new Error('Respons server tidak valid');
         }
+      })
+      .catch((err) => {
+        if (timerId) clearTimeout(timerId);
+        if (err && err.name === 'AbortError') {
+          const timeoutErr = new Error('Koneksi timeout (server terlalu lama merespons)');
+          timeoutErr.isTimeout = true;
+          throw timeoutErr;
+        }
+        throw err;
       });
+    }
+
+    // Pre-warm endpoint Apps Script secara diam-diam saat berada di halaman login
+    let hasPrewarmedGas = false;
+    function prewarmGasEndpoint() {
+      if (hasPrewarmedGas || !navigator.onLine) return;
+      hasPrewarmedGas = true;
+      try {
+        fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'ping', payload: {} }),
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) {}
     }
 
     let currentRole = null;
@@ -1520,9 +1562,20 @@
 
       renderTransactionItems(adminDataCache.recentTransaksi, 'recent-transactions-list', false);
       renderTopFiveAnggota();
-      renderTrxAnggotaOptions('');
-      renderAnggotaList();
-      renderFilteredAllTransactions();
+
+      // Hanya render daftar tab lain jika tab tersebut sedang aktif agar transisi masuk instan
+      const secAnggota = document.getElementById('admin-sec-anggota');
+      const secTransaksi = document.getElementById('admin-sec-transaksi');
+      const secTambah = document.getElementById('admin-sec-tambah');
+      if (secTambah && !secTambah.classList.contains('hidden')) {
+        renderTrxAnggotaOptions('');
+      }
+      if (secAnggota && !secAnggota.classList.contains('hidden')) {
+        renderAnggotaList();
+      }
+      if (secTransaksi && !secTransaksi.classList.contains('hidden')) {
+        renderFilteredAllTransactions();
+      }
       saveAdminDataSnapshot(adminDataCache);
     }
 
@@ -1660,7 +1713,11 @@
         initEnterHideKeyboard();
         updateOfflineBannerUI();
         updateCacheSizeUI();
-        if (!restored) syncDynamicScreenHeight();
+        if (!restored) {
+          syncDynamicScreenHeight();
+          // Hangatkan server Apps Script di latar belakang saat layar login terbuka
+          setTimeout(prewarmGasEndpoint, 350);
+        }
       };
 
       if (typeof requestAnimationFrame === 'function') {
@@ -1763,64 +1820,127 @@
     }
 
     let isLoggingIn = false;
+    let loginSlowHintTimer = null;
+
+    function setLoginButtonBusy(role, busy) {
+      const btn = document.getElementById(role === 'admin' ? 'btn-submit-login-admin' : 'btn-submit-login-anggota');
+      const lbl = document.getElementById(role === 'admin' ? 'lbl-btn-login-admin' : 'lbl-btn-login-anggota');
+      if (btn) btn.disabled = Boolean(busy);
+      if (lbl) {
+        lbl.innerText = busy
+          ? 'Memeriksa...'
+          : (role === 'admin' ? 'Masuk Panel Admin' : 'Masuk sebagai Anggota');
+      }
+      if (loginSlowHintTimer) {
+        clearTimeout(loginSlowHintTimer);
+        loginSlowHintTimer = null;
+      }
+      if (busy) {
+        loginSlowHintTimer = setTimeout(() => {
+          const loadText = document.getElementById('loading-text');
+          if (loadText && isLoggingIn) {
+            loadText.innerText = 'Menghubungkan ke server, mohon tunggu...';
+          }
+        }, 3500);
+      }
+    }
 
     function handleLoginAnggota(e) {
       e.preventDefault();
       if (isLoggingIn) return;
+      if (document.activeElement) {
+        try { document.activeElement.blur(); } catch (err) {}
+      }
+
       const wa = normalizePhoneNumber08(document.getElementById('login-wa').value);
       const pin = document.getElementById('login-pin-anggota').value.trim();
       if (!wa || pin.length !== 6) {
         showToast('Masukkan nomor WA dan PIN 6 digit', 'error');
         return;
       }
+      if (!navigator.onLine) {
+        showToast('Tidak ada koneksi internet untuk login', 'error');
+        return;
+      }
 
       isLoggingIn = true;
+      setLoginButtonBusy('anggota', true);
       showLoading('Masuk...');
 
-      callGasApi('loginAnggota', { wa, pin }).then((res) => {
-        isLoggingIn = false;
-        hideLoading();
-        if (res && res.success) {
-          try { localStorage.setItem('tabungan_session', JSON.stringify(res)); } catch (e) {}
-          enterAnggotaMode(res.user, res.namaTabungan || DEFAULT_NAMA_TABUNGAN);
-          showToast('Selamat datang, ' + res.user.nama);
-        } else {
-          showToast((res && res.message) || 'PIN atau nomor WA salah', 'error');
-        }
-      }).catch(() => {
-        isLoggingIn = false;
-        hideLoading();
-        showToast('Gagal terhubung ke server', 'error');
-      });
+      callGasApi('loginAnggota', { wa, pin }, { timeoutMs: GAS_TIMEOUT_LOGIN_MS })
+        .then((res) => {
+          if (res && res.success) {
+            try { localStorage.setItem('tabungan_session', JSON.stringify(res)); } catch (err) {}
+            // Jika server langsung menyertakan payload dashboard awal pada respons login, simpan ke cache
+            if (res.dashboardData && res.user && res.user.id) {
+              saveAnggotaDataSnapshot(res.user.id, res.dashboardData);
+            }
+            enterAnggotaMode(res.user, res.namaTabungan || DEFAULT_NAMA_TABUNGAN);
+            showToast('Selamat datang, ' + res.user.nama);
+          } else {
+            showToast((res && res.message) || 'PIN atau nomor WA salah', 'error');
+          }
+        })
+        .catch((err) => {
+          if (err && err.isTimeout) {
+            showToast('Server terlalu lama merespons, silakan coba lagi', 'error');
+          } else {
+            showToast('Gagal terhubung ke server', 'error');
+          }
+        })
+        .finally(() => {
+          isLoggingIn = false;
+          setLoginButtonBusy('anggota', false);
+          hideLoading();
+        });
     }
 
     function handleLoginAdmin(e) {
       e.preventDefault();
       if (isLoggingIn) return;
+      if (document.activeElement) {
+        try { document.activeElement.blur(); } catch (err) {}
+      }
+
       const pass = document.getElementById('login-pass-admin').value;
       if (!pass) {
         showToast('Masukkan kata sandi admin', 'error');
         return;
       }
+      if (!navigator.onLine) {
+        showToast('Tidak ada koneksi internet untuk login', 'error');
+        return;
+      }
 
       isLoggingIn = true;
+      setLoginButtonBusy('admin', true);
       showLoading('Masuk...');
 
-      callGasApi('loginAdmin', { password: pass }).then((res) => {
-        isLoggingIn = false;
-        hideLoading();
-        if (res && res.success) {
-          try { localStorage.setItem('tabungan_session', JSON.stringify(res)); } catch (e) {}
-          enterAdminMode(res.namaTabungan || DEFAULT_NAMA_TABUNGAN);
-          showToast('Login Admin berhasil');
-        } else {
-          showToast((res && res.message) || 'Kata sandi salah', 'error');
-        }
-      }).catch(() => {
-        isLoggingIn = false;
-        hideLoading();
-        showToast('Gagal terhubung ke server', 'error');
-      });
+      callGasApi('loginAdmin', { password: pass }, { timeoutMs: GAS_TIMEOUT_LOGIN_MS })
+        .then((res) => {
+          if (res && res.success) {
+            try { localStorage.setItem('tabungan_session', JSON.stringify(res)); } catch (err) {}
+            if (res.dashboardData) {
+              saveAdminDataSnapshot(res.dashboardData);
+            }
+            enterAdminMode(res.namaTabungan || DEFAULT_NAMA_TABUNGAN);
+            showToast('Login Admin berhasil');
+          } else {
+            showToast((res && res.message) || 'Kata sandi salah', 'error');
+          }
+        })
+        .catch((err) => {
+          if (err && err.isTimeout) {
+            showToast('Server terlalu lama merespons, silakan coba lagi', 'error');
+          } else {
+            showToast('Gagal terhubung ke server', 'error');
+          }
+        })
+        .finally(() => {
+          isLoggingIn = false;
+          setLoginButtonBusy('admin', false);
+          hideLoading();
+        });
     }
 
     function logout() {
@@ -1852,12 +1972,13 @@
         switchAdminMenu('home');
       }
 
-      // Tampilkan cache lokal langsung agar tidak menunggu kosong saat awal masuk
+      // Tampilkan cache lokal langsung agar layar segera siap tanpa menunggu fetch kedua
       const snap = loadAdminDataSnapshot();
       if (snap) {
         adminDataCache = snap;
         applyAdminCacheToUI();
-        loadAdminData(true);
+        // Tunda sinkronisasi latar belakang sedikit agar transisi UI selesai mulus dulu
+        setTimeout(() => loadAdminData(true), 250);
       } else {
         loadAdminData(false);
       }
@@ -1977,20 +2098,30 @@
           renderTransactionItems(recentFive, 'recent-transactions-list', false);
           renderTopFiveAnggota();
 
-          const currentVal = document.getElementById('trx-anggota').value;
-          if (currentVal) {
-            const found = data.anggotaList.find(a => a.id === currentVal);
-            if (found) {
-              document.getElementById('trx-anggota-search').value = `${String(found.nama || '').toUpperCase()}${found.wa ? ' • ' + found.wa : ''} (${formatRupiah(found.saldo)})`;
-              document.getElementById('btn-clear-trx-anggota').classList.remove('hidden');
-            } else {
-              clearTrxAnggotaSelection(false);
+          const secTambah = document.getElementById('admin-sec-tambah');
+          if (secTambah && !secTambah.classList.contains('hidden')) {
+            const currentVal = document.getElementById('trx-anggota').value;
+            if (currentVal) {
+              const found = data.anggotaList.find(a => a.id === currentVal);
+              if (found) {
+                document.getElementById('trx-anggota-search').value = `${String(found.nama || '').toUpperCase()}${found.wa ? ' • ' + found.wa : ''} (${formatRupiah(found.saldo)})`;
+                document.getElementById('btn-clear-trx-anggota').classList.remove('hidden');
+              } else {
+                clearTrxAnggotaSelection(false);
+              }
             }
+            renderTrxAnggotaOptions('');
           }
-          renderTrxAnggotaOptions('');
 
-          renderAnggotaList();
-          renderFilteredAllTransactions();
+          const secAnggota = document.getElementById('admin-sec-anggota');
+          if (secAnggota && !secAnggota.classList.contains('hidden')) {
+            renderAnggotaList();
+          }
+
+          const secTransaksi = document.getElementById('admin-sec-transaksi');
+          if (secTransaksi && !secTransaksi.classList.contains('hidden')) {
+            renderFilteredAllTransactions();
+          }
           syncDynamicScreenHeight();
         })
         .catch((err) => {
@@ -3451,7 +3582,7 @@
       const snap = loadAnggotaDataSnapshot(user.id);
       if (snap) {
         applyAnggotaDataToUI(snap);
-        loadAnggotaData(true);
+        setTimeout(() => loadAnggotaData(true), 250);
       } else {
         loadAnggotaData(false);
       }
