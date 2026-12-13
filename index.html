@@ -2090,9 +2090,9 @@
               ${iconSvg}
             </div>
             <div class="min-w-0 flex-1 flex flex-col justify-center">
-              <p class="font-bold ${nameSizeClass} text-slate-900 truncate">${String(trx.namaAnggota || '').toUpperCase()}</p>
-              <div class="flex items-center gap-1 min-w-0 ${subRowMarginClass} leading-none">
-                <span class="${dateSizeClass} text-slate-500 shrink-0">${formatTanggalIndo(trx.tanggal)}</span>
+              <span class="${dateSizeClass} text-slate-500 leading-none">${formatTanggalIndo(trx.tanggal)}</span>
+              <div class="flex items-center gap-1.5 min-w-0 ${subRowMarginClass} leading-none">
+                <p class="font-bold ${nameSizeClass} text-slate-900 truncate shrink-0">${String(trx.namaAnggota || '').toUpperCase()}</p>
                 ${trx.catatan ? `<span class="text-slate-300 text-[9px] shrink-0">•</span><span class="${noteSizeClass} text-slate-600 truncate">${trx.catatan}</span>` : ''}
               </div>
             </div>
@@ -2334,7 +2334,7 @@
         const saldoColorClass = isAktif
           ? 'text-emerald-600'
           : 'text-amber-600';
-        const safeNama = String(ang.nama || '').replace(/'/g, "\\'");
+        const safeNama = String(ang.nama || '').replace(/'/g, "\'");
 
         return `
           <div class="cv-auto p-3.5 sm:px-4 sm:py-3.5 ${rowBgClass} transition space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
@@ -2989,7 +2989,7 @@
         htmlItems += '<div class="p-3.5 text-xs text-slate-400 text-center">Anggota tidak ditemukan</div>';
       } else {
         htmlItems += filtered.map(ang => `
-          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\\'")}')"
+          <button type="button" onclick="selectFilterTrxAnggota('${ang.id}', '${String(ang.nama || '').replace(/'/g, "\'")}')"
             class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 transition flex items-center justify-between gap-2 ${selectedId === ang.id ? 'bg-emerald-50/70' : ''}">
             <div class="min-w-0">
               <div class="text-sm font-bold text-slate-800 truncate">${String(ang.nama || '').toUpperCase()}</div>
