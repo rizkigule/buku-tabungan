@@ -764,9 +764,17 @@
 
           <!-- Riwayat Transaksi Anggota -->
           <div class="bg-white rounded-2xl md:rounded-3xl shadow-xs border border-emerald-700/20 overflow-hidden flex flex-col max-h-full w-full">
-            <div class="px-3.5 py-2 md:p-4 border-b border-emerald-600/30 flex items-center gap-2 shrink-0 bg-emerald-700 text-white">
-              <i data-lucide="history" class="w-4 h-4 md:w-5 md:h-5 text-white"></i>
-              <h3 class="font-bold text-sm md:text-base text-white">Riwayat Transaksi</h3>
+            <div class="px-3.5 py-2 md:p-4 border-b border-emerald-600/30 flex items-center justify-between gap-2 shrink-0 bg-emerald-700 text-white">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="history" class="w-4 h-4 md:w-5 md:h-5 text-white shrink-0"></i>
+                <h3 class="font-bold text-sm md:text-base text-white truncate">Riwayat Transaksi</h3>
+              </div>
+              <button type="button" id="btn-ang-refresh" onclick="handleManualAnggotaRefresh()"
+                class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 transition shrink-0"
+                title="Muat ulang saldo & riwayat">
+                <i id="icon-ang-refresh" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Refresh</span>
+              </button>
             </div>
             <div id="ang-riwayat-list" class="divide-y divide-slate-100 overflow-y-auto min-h-0 overscroll-contain">
               <!-- Diisi via JS -->
@@ -2217,10 +2225,10 @@
       const detailContentHtml = isCompactHome
         ? `
             <div class="min-w-0 flex-1 flex flex-col justify-center">
-              <span class="${dateSizeClass} text-slate-500 leading-none">${formatTanggalIndo(trx.tanggal)}</span>
-              <div class="flex items-baseline gap-1 min-w-0 ${subRowMarginClass}">
-                <p class="font-bold ${nameSizeClass} text-slate-900 leading-snug shrink-0 max-w-[65%] truncate">${String(trx.namaAnggota || '').toUpperCase()}</p>
-                ${trx.catatan ? `<span class="text-slate-300 text-[9px] shrink-0">•</span><span class="${noteSizeClass} text-slate-600 leading-snug truncate min-w-0 flex-1">${trx.catatan}</span>` : ''}
+              <p class="font-bold ${nameSizeClass} text-slate-900 leading-snug truncate">${String(trx.namaAnggota || '').toUpperCase()}</p>
+              <div class="flex items-center gap-1 min-w-0 ${subRowMarginClass} leading-normal py-[1px]">
+                <span class="${dateSizeClass} text-slate-500 leading-normal shrink-0">${formatTanggalIndo(trx.tanggal)}</span>
+                ${trx.catatan ? `<span class="text-slate-300 text-[9px] leading-normal shrink-0">•</span><span class="${noteSizeClass} text-slate-600 leading-normal py-[1px] truncate">${trx.catatan}</span>` : ''}
               </div>
             </div>
           `
@@ -3709,6 +3717,30 @@
     }
 
     let isFetchingAnggotaData = false;
+    let isManualAnggotaRefreshing = false;
+
+    function handleManualAnggotaRefresh() {
+      if (!currentUser || isManualAnggotaRefreshing) return;
+      if (!navigator.onLine || isOfflineMode) {
+        showToast('Mode Offline: Tidak bisa refresh dari server', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-ang-refresh');
+      const icon = document.getElementById('icon-ang-refresh');
+      isManualAnggotaRefreshing = true;
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+
+      isFetchingAnggotaData = false;
+      loadAnggotaData(true);
+
+      setTimeout(() => {
+        isManualAnggotaRefreshing = false;
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }, 1200);
+    }
 
     function loadAnggotaData(silent = false) {
       if (!currentUser) return;
@@ -3734,6 +3766,9 @@
           updateOfflineBannerUI();
           saveAnggotaDataSnapshot(currentUser.id, data);
           applyAnggotaDataToUI(data);
+          if (isManualAnggotaRefreshing) {
+            showToast('Saldo & riwayat diperbarui');
+          }
         })
         .catch((err) => {
           isFetchingAnggotaData = false;
