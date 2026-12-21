@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Aplikasi Buku Tabungan</title>
+    <title>Aplikasi Buku Tabungan</title>
+  <!-- PWA Manifest & Theme -->
+  <meta name="theme-color" content="#047857">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BuTab Ule Cell">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <!-- Preconnect ke CDN & GAS untuk mempercepat handshake pertama -->
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -229,9 +237,15 @@
           </button>
         </form>
       </div>
-      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 text-center">
-        <p class="text-[11px] font-semibold text-slate-500">&copy; 2026 BuTab Ule Cell</p>
-        <p class="text-[10px] text-slate-400 mt-0.5">v2.4</p>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 text-center space-y-2">
+        <button type="button" id="btn-pwa-install" onclick="triggerPwaInstall()" class="hidden w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Install Aplikasi ke HP / Laptop</span>
+        </button>
+        <div>
+          <p class="text-[11px] font-semibold text-slate-500">&copy; 2026 BuTab Ule Cell</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">v2.4</p>
+        </div>
       </div>
     </div>
   </div>
@@ -3888,6 +3902,40 @@
       el.classList.add('hidden');
       el.classList.remove('flex');
       syncBodyScrollLock();
+    }
+    // =========================================================================
+    // PWA (PROGRESSIVE WEB APP) INSTALL & SERVICE WORKER
+    // =========================================================================
+    let deferredPwaPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const btn = document.getElementById('btn-pwa-install');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      const btn = document.getElementById('btn-pwa-install');
+      if (btn) btn.classList.add('hidden');
+      if (typeof showToast === 'function') showToast('Aplikasi berhasil diinstall!');
+    });
+
+    function triggerPwaInstall() {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      deferredPwaPrompt.userChoice.then(() => {
+        deferredPwaPrompt = null;
+        const btn = document.getElementById('btn-pwa-install');
+        if (btn) btn.classList.add('hidden');
+      });
     }
   </script>
 </body>
