@@ -1,7 +1,7 @@
 {
-  "name": "BUKU TABUNGAN ULE CELL",
-  "short_name": "Tabungan Ule",
-  "description": "Aplikasi Buku Tabungan Digital BUKU TABUNGAN ULE CELL",
+  "name": "Butab UleCell",
+  "short_name": "Butab UleCell",
+  "description": "Aplikasi Buku Tabungan Digital Ule Cell",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
