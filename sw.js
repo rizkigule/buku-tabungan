@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'buku-tabungan-ule-cell-';
-let ACTIVE_VERSION = 'v2.4';
+let ACTIVE_VERSION = 'v2.5';
 
 async function getVersionFromNetwork() {
   try {
