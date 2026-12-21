@@ -3954,6 +3954,15 @@
       }
     }
 
+    // Ambil versi terbaru dari version.json segera saat halaman dimuat (tidak bergantung pada SW)
+    (async () => {
+      const ver = await fetchVersionJson();
+      if (ver) {
+        currentVersionJson = ver;
+        applyVersionText(ver);
+      }
+    })();
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'SW_VERSION' && event.data.version) {
@@ -3963,7 +3972,7 @@
       });
 
       window.addEventListener('load', async () => {
-        const ver = (await fetchVersionJson()) || 'v2.4';
+        const ver = (await fetchVersionJson()) || 'v2.5';
         currentVersionJson = ver;
         applyVersionText(ver);
 
