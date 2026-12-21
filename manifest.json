@@ -1,7 +1,7 @@
 {
-  "name": "BuTab Ule Cell",
-  "short_name": "BuTab Ule Cell",
-  "description": "Aplikasi Buku Tabungan Digital BuTab Ule Cell",
+  "name": "BUTAB ULECELL",
+  "short_name": "BUTAB ULECELL",
+  "description": "Aplikasi Buku Tabungan Digital Ule Cell",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
