@@ -244,7 +244,7 @@
         </button>
         <div>
           <p class="text-[11px] font-semibold text-slate-500">&copy; 2026 BuTab Ule Cell</p>
-          <p class="text-[10px] text-slate-400 mt-0.5">v2.4</p>
+          <p id="app-version-login" class="text-[10px] text-slate-400 mt-0.5">-</p>
         </div>
       </div>
     </div>
@@ -665,7 +665,7 @@
                 <span>Hapus Cache</span>
                 <span class="cache-size-label font-mono text-[10px] text-slate-400">(0 B)</span>
               </button>
-              <p class="text-[10px] font-semibold text-slate-400 leading-tight">&copy; 2026 BuTab Ule Cell <span class="font-normal">• v2.4</span></p>
+              <p class="text-[10px] font-semibold text-slate-400 leading-tight">&copy; 2026 BuTab Ule Cell <span class="app-version-badge font-normal">• -</span></p>
             </div>
           </div>
         </section>
@@ -855,7 +855,7 @@
                 <span>Hapus Cache</span>
                 <span class="cache-size-label font-mono text-[10px] text-slate-400">(0 B)</span>
               </button>
-              <p class="text-[10px] font-semibold text-slate-400 leading-tight">&copy; 2026 BuTab Ule Cell <span class="font-normal">• v2.4</span></p>
+              <p class="text-[10px] font-semibold text-slate-400 leading-tight">&copy; 2026 BuTab Ule Cell <span class="app-version-badge font-normal">• -</span></p>
             </div>
           </div>
         </section>
@@ -3904,13 +3904,84 @@
       syncBodyScrollLock();
     }
     // =========================================================================
-    // PWA (PROGRESSIVE WEB APP) INSTALL & SERVICE WORKER
+    // PWA (PROGRESSIVE WEB APP) INSTALL & SERVICE WORKER + VERSION SYNC
     // =========================================================================
     let deferredPwaPrompt = null;
+    let currentVersionJson = null;
+
+    function applyVersionText(ver) {
+      if (!ver) return;
+      const clean = String(ver).trim();
+      const loginEl = document.getElementById('app-version-login');
+      if (loginEl) loginEl.textContent = clean;
+      document.querySelectorAll('.app-version-badge').forEach((el) => {
+        el.textContent = `• ${clean}`;
+      });
+    }
+
+    async function fetchVersionJson() {
+      try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const ver = data && data.version ? String(data.version).trim() : '';
+        return ver || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function syncVersionAndSW(forceUpdate = false) {
+      const ver = await fetchVersionJson();
+      if (!ver) return;
+
+      const changed = currentVersionJson && currentVersionJson !== ver;
+      currentVersionJson = ver;
+      applyVersionText(ver);
+
+      if (!('serviceWorker' in navigator)) return;
+      const reg =
+        (await navigator.serviceWorker.getRegistration('./')) ||
+        (await navigator.serviceWorker.register(`./sw.js?v=${encodeURIComponent(ver)}`).catch(() => null));
+
+      if (!reg) return;
+      const swTarget = reg.installing || reg.waiting || reg.active;
+      if (swTarget) {
+        swTarget.postMessage({ type: 'SET_VERSION', version: ver });
+      }
+      if (forceUpdate || changed) {
+        await reg.update().catch(() => {});
+      }
+    }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'SW_VERSION' && event.data.version) {
+          currentVersionJson = String(event.data.version).trim();
+          applyVersionText(currentVersionJson);
+        }
+      });
+
+      window.addEventListener('load', async () => {
+        const ver = (await fetchVersionJson()) || 'v2.4';
+        currentVersionJson = ver;
+        applyVersionText(ver);
+
+        const reg = await navigator.serviceWorker
+          .register(`./sw.js?v=${encodeURIComponent(ver)}`)
+          .catch(() => null);
+
+        if (reg) {
+          reg.update().catch(() => {});
+          const swTarget = reg.installing || reg.waiting || reg.active;
+          if (swTarget) swTarget.postMessage({ type: 'SET_VERSION', version: ver });
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncVersionAndSW(false);
+        }
       });
     }
 
