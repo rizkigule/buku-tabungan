@@ -1,54 +1,107 @@
-const urlParams = new URL(self.location.href).searchParams;
-let APP_VERSION = urlParams.get('v') || 'v1.0.2';
-const CACHE_NAME = `butab-ulecell-${APP_VERSION}`;
-const STATIC_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './version.json',
-  './icon-192.png',
-  './icon-512.png'
-];
+const CACHE_PREFIX = 'buku-tabungan-ule-cell-';
+let ACTIVE_VERSION = 'v2.4';
+
+async function getVersionFromNetwork() {
+  try {
+    const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data && data.version ? String(data.version).trim() : null;
+  } catch (e) {
+    return null;
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).catch(() => {})
+    (async () => {
+      const urlVer = new URL(self.location.href).searchParams.get('v');
+      const netVer = await getVersionFromNetwork();
+      ACTIVE_VERSION = (netVer || urlVer || ACTIVE_VERSION).trim();
+
+      const cache = await caches.open(`${CACHE_PREFIX}${ACTIVE_VERSION}`);
+      await cache.addAll([
+        './',
+        './index.html',
+        './icon-192.png',
+        './icon-512.png'
+      ]).catch(() => {});
+
+      await self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k.startsWith('butab-ulecell-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(async () => {
-      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      for (const client of clients) {
-        client.postMessage({ type: 'SW_VERSION', version: APP_VERSION });
-      }
-    })
+    (async () => {
+      const currentCache = `${CACHE_PREFIX}${ACTIVE_VERSION}`;
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== currentCache)
+          .map((key) => caches.delete(key))
+      );
+
+      await self.clients.claim();
+
+      const clients = await self.clients.matchAll({ type: 'window' });
+      clients.forEach((client) => {
+        client.postMessage({ type: 'SW_VERSION', version: ACTIVE_VERSION });
+      });
+    })()
   );
-  self.clients.claim();
 });
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SET_VERSION' && event.data.version) {
-    APP_VERSION = event.data.version;
+    ACTIVE_VERSION = String(event.data.version).trim();
   }
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  // Jangan cache request POST, version.json, atau API Google Apps Script
-  if (
-    req.method !== 'GET' ||
-    req.url.includes('version.json') ||
-    req.url.includes('script.google.com') ||
-    req.url.includes('script.googleusercontent.com')
-  ) {
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+
+  // Jangan pernah cache version.json agar pengecekan versi selalu fresh
+  if (url.pathname.endsWith('version.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
     return;
   }
+
+  // Untuk index.html / navigasi halaman: network-first biar update cepat masuk
+  if (req.mode === 'navigate' || url.pathname.endsWith('index.html')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(`${CACHE_PREFIX}${ACTIVE_VERSION}`).then((cache) => {
+            cache.put(req, copy).catch(() => {});
+          });
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Aset statis lain: cache-first dengan fallback network
   event.respondWith(
-    fetch(req).catch(() => caches.match(req))
+    caches.match(req).then((cached) => {
+      return (
+        cached ||
+        fetch(req).then((res) => {
+          if (res && res.status === 200 && url.origin === self.location.origin) {
+            const copy = res.clone();
+            caches.open(`${CACHE_PREFIX}${ACTIVE_VERSION}`).then((cache) => {
+              cache.put(req, copy).catch(() => {});
+            });
+          }
+          return res;
+        })
+      );
+    })
   );
 });
